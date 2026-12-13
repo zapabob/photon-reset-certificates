@@ -1,0 +1,61 @@
+{
+  "coq_version": [
+    "The Coq Proof Assistant, version 8.16.1",
+    "compiled with OCaml 4.13.1"
+  ],
+  "coqchk": "PASS",
+  "global_axioms": [],
+  "lean_trust": 0,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "reimported_definitions": [
+    "bit",
+    "count",
+    "total",
+    "Ranked",
+    "through",
+    "comparison",
+    "bad",
+    "tail",
+    "UniformP",
+    "fill",
+    "qualifies",
+    "errorEvent",
+    "rank"
+  ],
+  "sha256": {
+    "HolmControl.lean": "4da8d78d9a21094c8ef3994512d7f7f02d3cd95c83d1785e8357fbef1c610ce5",
+    "HolmControl.v": "5fc04c930258e3b0697105a28a1adcb7059dabe45f5a83257aa4a25a222de4f0"
+  },
+  "theorems_per_system": [
+    "bounded",
+    "subset",
+    "extend",
+    "hit",
+    "subsetOn",
+    "minimumOn",
+    "addColumn",
+    "unionBound",
+    "sumBits",
+    "atMostOne",
+    "rankedCount",
+    "subLower",
+    "timesAdd",
+    "timesAssoc",
+    "suffix",
+    "firstTrue",
+    "throughIff",
+    "badIff",
+    "firstThreshold",
+    "fillValid",
+    "scaledSum",
+    "marginal",
+    "strong",
+    "rankValid",
+    "strongRanks",
+    "noTrue",
+    "zeroEvent",
+    "zeroFWER",
+    "strongAll",
+    "strongRanksAll"
+  ]
+}

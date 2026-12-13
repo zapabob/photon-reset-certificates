@@ -84,9 +84,10 @@ These are complete-null counterexamples to a combined 5% claim.
 The first shows how outcome-dependent removal of tests can increase
 the error probability. The second shows why separate budgets require
 separate claims. The fixed nine-test result is a count on these atoms.
-A proof of strong family-wise error rate (FWER) control would have to
-cover every configuration of true and false null hypotheses. Such a
-general theorem is outside this check. All the probabilities here
+The [separate strong-control proof](control/) covers every fixed
+configuration of true and false nulls on a finite uniform space,
+including zero true nulls. It states the required marginal validity
+assumption and proves it for inclusive ranks under uniform sampling. All the probabilities here
 come from the constructed distribution. They give no measured Qwen
 error rate and need not be attainable in a particular binomial test.
 
