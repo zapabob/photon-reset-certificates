@@ -1,0 +1,60 @@
+{
+  "coq_version": [
+    "The Coq Proof Assistant, version 8.16.1",
+    "compiled with OCaml 4.13.1"
+  ],
+  "coqchk": "PASS",
+  "global_axioms": [],
+  "lean_trust": 0,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "reimported_definitions": [
+    "Lane",
+    "total",
+    "pick",
+    "bonus",
+    "entry",
+    "mix",
+    "put",
+    "Trajectory",
+    "InCone",
+    "update"
+  ],
+  "sha256": {
+    "ResidualMix.lean": "26fecaafed66609e34019ffbcef558521eeaf6fc12f8e8f7a757904a21f484db",
+    "ResidualMix.v": "1965cec9917424b42d9e162ed1c8037d508728943bed326b1f9a18c58877ddd5"
+  },
+  "theorems_per_system": [
+    "positive",
+    "diagonal",
+    "offDiagonal",
+    "rowSum",
+    "columnSum",
+    "doubleStochastic",
+    "shuffle",
+    "timesAdd",
+    "timesPlus",
+    "timesAssoc",
+    "totalCongr",
+    "totalPlus",
+    "totalScale",
+    "totalConst",
+    "spike",
+    "matrixRow",
+    "preserves",
+    "consensus",
+    "translate",
+    "monotone",
+    "inRange",
+    "ratio",
+    "difference",
+    "contraction",
+    "span",
+    "putTotal",
+    "putTranslate",
+    "putBound",
+    "injectionBreak",
+    "unitTrajectory",
+    "unboundedConsensus",
+    "coneLocal"
+  ]
+}
