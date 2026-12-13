@@ -41,8 +41,8 @@ def run(work, *args):
     return p.stdout.strip().splitlines()
 
 
-def check(work, lean, image, with_greedy=False):
-    modules = dict(MODULES)
+def check(work, lean, image, with_greedy=False, *, root=ROOT, inventory=MODULES):
+    modules = dict(inventory)
     if with_greedy:
         modules["GreedyPacking"] = ("cursorStep cursorBound cursorHit criterion widen covers packingAt packing minimal realize", "due cursor schedule Earlier")
     version = run(work, lean, "--version")[0]
@@ -55,7 +55,7 @@ def check(work, lean, image, with_greedy=False):
         total += len(ts)
         for ext in ("lean", "v"):
             filename = f"{name}.{ext}"
-            source = (ROOT / filename).read_bytes()
+            source = (root / filename).read_bytes()
             body = source.decode().replace("\r\n", "\n")
             need(re.findall(r"^(?:theorem|Theorem) (\w+)", body, re.M) == ts, "theorems " + filename)
             names = re.findall(r"^(?:abbrev|def|structure|inductive|Definition|Record|Inductive|Fixpoint) (\w+)", body, re.M)
@@ -104,7 +104,7 @@ def check(work, lean, image, with_greedy=False):
     for key in ("Axioms", "Constants/Inductives relying on type-in-type", "Constants/Inductives relying on unsafe (co)fixpoints", "Inductives whose positivity is assumed"):
         need(f"* {key}: <none>" in lines[header:], lines[header:])
     for filename, digest in hashes.items():
-        for base in (ROOT, work):
+        for base in (root, work):
             need(sha256((base / filename).read_bytes()).hexdigest() == digest, "changed source " + filename)
     print("PASS", total, "theorems and", len(audit) - total, "definitions per kernel, fresh imports and coqchk")
     return dict(lean_version=version, lean_trust=0, coq_version=report[:2], global_axioms=[], coqchk="PASS", theorems_per_kernel=total, definitions_per_kernel=len(audit) - total, declarations=audit, sha256=hashes)

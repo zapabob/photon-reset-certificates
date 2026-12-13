@@ -1,0 +1,25 @@
+{
+  "coq_version": [
+    "The Coq Proof Assistant, version 8.16.1",
+    "compiled with OCaml 4.13.1"
+  ],
+  "coqchk": "PASS",
+  "declarations": [
+    "TableGap.compose",
+    "TableGap.preserve",
+    "TableGap.tableFlip",
+    "TableGap.equalityTie",
+    "TableGap.Within",
+    "TableGap.Wins",
+    "TableGap.Margin"
+  ],
+  "definitions_per_kernel": 3,
+  "global_axioms": [],
+  "lean_trust": 0,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "sha256": {
+    "TableGap.lean": "22f1a878855641cabbce811300da4e6b3b7cbc7fac5ed57ce3b50afb8f22bd8f",
+    "TableGap.v": "fe5c795fae14716e50dd8dcf9fb35860052df245c505799335d8e826b0c0f986"
+  },
+  "theorems_per_kernel": 4
+}
