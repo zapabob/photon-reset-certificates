@@ -40,27 +40,30 @@ Decoding with Inexact State Restoration\par}
 {\large Ryo Minegishi}\\[0.22em]
 {\small Independent Researcher, Japan \quad
 \href{https://orcid.org/0009-0007-1271-0690}{ORCID 0009-0007-1271-0690}}\\[0.28em]
-{\small 13 December 2026 \quad
-\href{https://doi.org/10.5281/zenodo.25150207}{doi:10.5281/zenodo.25150207}}
+{\small Version 1.3.0 \quad 14 December 2026 \quad
+\href{https://doi.org/10.5281/zenodo.25164508}{doi:10.5281/zenodo.25164508}}
 \end{center}
 
 \begin{abstract}
-A decoder can save work by reusing an approximate state, but a single
-changed token can invalidate every later error estimate. We ask how few
-state restorations suffice to certify a given greedy trace when a restoration
-can itself leave error. We distinguish one-sided bounds for preserving a
-prefix from independent symmetric intervals for worst-case certification.
-An executable test is sound and complete for strict victory in this product.
-On rejection it identifies the earliest failing time and rival. Under
-monotone updates, safe resets and a lower bound on incoming radii,
-resetting immediately before the first uncertified decision minimizes
-the number of resets on every prefix. At equal counts it minimizes the
-next incoming radius. Any cheaper policy admits an explicit adverse score
-table. We characterize when feasible schedules are exactly the hitting sets of integer intervals. Two decisions suffice to separate minimum count from minimum next radius. We give a Riemannian sufficient
-condition for the error estimates, separate its analytic assumptions
-from the verified integer reasoning, and report Lean and Coq proofs
-alongside exhaustive checks on 31,176 scheduling instances. Applying this to a decoder requires justified state and score bounds. It gives no distributional guarantee
-for sampling and does not minimize latency in general.
+A decoder reusing an approximate state may change a single token and
+invalidate every later error estimate. How few restorations suffice to
+certify a fixed greedy trace if restoration itself leaves error?
+We give a complete test for strict victory over independent score
+intervals and construct an adverse row at the first failed test.
+For monotone updates, safe resets and a floor on incoming radii,
+waiting until a test fails minimizes the reset count on every prefix
+and then the next error bound. We also characterize exactly when fixed
+last-reset tests admit an interval representation. The criterion depends
+on choices still reachable after earlier decisions. For $N>0$ decisions,
+reporting all such minima costs $2N-1$ membership queries given upward
+closure. Validating closure and reporting them costs $N(N+1)/2$ in
+the worst case. Two decisions separate count and radius optimality.
+Lean and Coq check discrete results under explicit hypotheses.
+Enumeration covers 31,176 scalar instances and, separately, 5,913
+families of suffix tests. In 27 dependent device comparisons, all output
+sequences agreed but two first logit rows differed. These observations
+explain why output agreement alone cannot validate a state certificate.
+Optimality concerns unit-cost policies under the same certified bounds.
 \end{abstract}
 
 \section{When should a decoder restore state?}
@@ -81,12 +84,12 @@ decision under those bounds, how many restorations are necessary?
 This is a problem about verification with supplied information.
 Computing reference scores online may itself consume the savings.
 
-The main result is a prefix-by-prefix comparison with every feasible
-schedule, including one chosen with knowledge of the entire trace.
-We connect interval piercing to a test that uses only the current row
-and incoming radius. 
-Failure has two meanings. A rejected
-score box contains a constructive witness. An uncertified execution can still emit the reference tokens.
+We compare against all feasible schedules, including those chosen with
+knowledge of the full trace. A rejected score box has an adverse corner
+even if no execution visits it. Sections~\ref{sec:rows}--\ref{sec:reach}
+separate row-wise tests from reachability. Sections~\ref{sec:publication}
+and~\ref{sec:static} examine which parts survive speculative verification
+or a change to a static embedding table.
 
 \blankpagebreak
 \section{Model and timing convention}\label{sec:model}
@@ -111,8 +114,8 @@ recurrence is
 \end{equation}
 Here $\eta_t$ is an upper bound on the post-restoration error, including
 any cache error. It can be positive. The number $c_n$ counts restorations
-strictly before $n$. The terminal incoming radius $r_N$ is measured before
-any optional action at $N$. We take no terminal action and set $R_N=r_N$.
+strictly before $n$. No action is paid at the terminal boundary.
+Set $R_N=r_N$ and use the dummy floor $\eta_N=0$.
 We use the affine example
 \begin{equation}\label{eq:affine}
  U_t(R)=L_t R+\delta_t,\qquad \epsilon_t(R)=G_t R ,
@@ -387,9 +390,9 @@ For one fixed test the disjunction can fail even if every choice passes.
 \end{proof}
 
 \paragraph{All decisions.}
-Under~\eqref{eq:row} on every row, a passing baseline makes that row
-automatic. Otherwise the last action passes exactly when the schedule
-hits $[\min A_t,t]$. Any point of $[0,t]$ suffices when $\min A_t=0$.
+With~\eqref{eq:row} on each row and downward closed tests containing
+$\eta_t$, a passing baseline makes its row automatic. Otherwise one
+must hit $[\min A_t,t]$. If $\min A_t=0$, any point in $[0,t]$ suffices.
 Taking the conjunction and applying the disjoint-interval argument of
 Section~\ref{sec:pierce} proves minimum count on every prefix.
 The first inequality alone follows from~\eqref{eq:floor} and monotonicity.
@@ -469,13 +472,13 @@ adding points preserves every hit, proving (1). Any representation by
 interval hits must likewise be upward closed.
 \end{proof}
 
-\paragraph{A hole hidden by an earlier decision.}
-Take $r_0=3$, identity updates, restored radii $(1,2,0,1)$ and inclusive
-thresholds $(3,3,0,1)$. Decision two forces a reset at two. The last
-row has values $(3,1,2,0,1)$ and accepts $\{0,2,3\}$. Its hole at one
-does no harm because $K_3=\{2,3\}$. Exactly the schedules containing
-two pass all rows. In general $m_t$ must be computed from reachable
-choices. A raw test at $\bot$ does not capture earlier restrictions.
+\paragraph{An unreachable baseline.}
+Take $A_0=\{0\}$ and $A_1=\{\bot,1\}$. Only $\{0,1\}$ is feasible.
+Using the raw failures of $\bot$ alone would wrongly admit $\{0\}$.
+Here $K_0=\{0\}$ and $K_1=\{1\}$, giving both singleton intervals.
+For a realization on $\N^2$ with product order, use identity updates,
+initial state $(1,0)$, resets $(0,1),(0,0)$ and principal lower sets
+generated by $(0,1),(1,0)$ respectively. Both resets are safe.
 
 \paragraph{Formal boundary.}
 The \tc{Reachable} interfaces use natural codes. Instantiate
@@ -493,6 +496,114 @@ resets and all $1{,}065{,}508$ table--schedule pairs. The three properties
 agreed in every case. Of $15{,}868$ upward closed families (counted by
 table), $14{,}996$ had a row that was not a suffix. These are exact
 finite counts, with no sampling or population inference.
+
+\blankpagebreak
+\section{How many row entries must we read?}\label{sec:scan}
+Consider a deterministic algorithm with access only to membership
+queries $i\in A_t$. Rows are arbitrary except for $t\in A_t$, known for
+free. Encode $\bot$ by 0 and paid time $s$ by $s+1$. Row $t$ has codes
+$0,\ldots,t+1$. Write $b_t$ for the code of $m_t$ and $b_{-1}=0$.
+The output is the entire vector of minima. For a given representation
+these endpoints determine the greedy schedule without further queries.
+
+\begin{theorem}[Promise versus validation]\label{th:scan}
+For $N\ge1$, under the promise that $\mathcal F$ is upward closed,
+the exact worst-case number of queries for all minima is $2N-1$.
+If the algorithm must also reject every violation of the promise,
+the exact cost is $N(N+1)/2$. For $N=0$ both costs are zero.
+\end{theorem}
+\begin{proof}
+While every earlier row satisfies Theorem~\ref{th:reach}(2), the codes
+in $K_{t-1}$ form a suffix. Thus the candidates for $K_t$ run from
+$b_{t-1}$ through $t+1$. Scan from the former until the first success,
+using the known success at $t+1$ without a query. Record this index as
+$b_t$. Under the promise all later candidates pass. Without it, inspect
+the remaining unknown candidates and reject on the first hole.
+Induction using the recurrence for $K_t$ proves correctness.
+Validation examines each of the $N(N+1)/2$ unknown entries at most once.
+
+Under the promise each failure advances the scan by one. Total failures
+telescope to $b_{N-1}\le N$ and there are at most $N$ queried successes.
+If $b_{N-1}=N$, the final success is free. This proves $2N-1$.
+For a matching lower bound take rows accepting exactly the codes
+$\{t,t+1\}$. In each row removing $t$ raises its minimum by one.
+For $t\ge1$ adding $t-1$ lowers it by one. Each single change retains
+suffix rows and nondecreasing minima, leaving all other minima unchanged.
+On the original input the algorithm must query each of these $2N-1$
+distinct cells or its transcript would agree on two different answers.
+
+For validation start with all entries accepted. Removing any one code
+$j\in\{1,\ldots,t\}$ leaves zero reachable but creates a hole. Removing
+code zero alone in row $t$ retains upward closure and changes $b_t$.
+Every unknown cell must therefore be queried on this input.
+\end{proof}
+
+\paragraph{Scope and falsification.}
+Recognition alone has the lower bound $N(N-1)/2$ from the interior
+holes. The second exact bound includes producing the minima. Neither
+lower bound concerns computing only the count or an oracle exposing
+structured state updates. This is a staircase scan~\cite{search} on reachable choices.
+Raw rows may contain arbitrary holes below the previous minimum.
+The independent checker enumerates all safe tables for $N=0,\ldots,5$.
+For $N=5$ the two maxima were 9 and 15 among 32,768 tables, of which
+15,220 met the promise. The lower bounds use indistinguishability of
+transcripts and are paper proofs.
+
+\blankpagebreak
+\section{Recognition without reporting endpoints}\label{sec:recognize}
+The cost of asking only whether the table admits an interval
+representation differs by one query on odd horizons.
+Let $M=N(N+1)/2$ count all unknown cells.
+
+\begin{theorem}[Recognition]\label{th:recognize}
+In the same deterministic membership model, deciding upward closure
+alone has worst-case cost $M-(N\bmod 2)$.
+\end{theorem}
+\begin{proof}
+The empty case is immediate. For even $N$, read the table.
+For odd $N$ read all earlier rows, rejecting any violation.
+If their last minimum is positive, the final code zero is irrelevant.
+If the minimum is zero (including the initial case), the final $N$
+unknown bits must have the form $0^*1^*$, followed by the known one.
+An odd string of length $n$ needs at most $n-1$ probes. A singleton
+always qualifies. Otherwise probe its second bit. If it is one, check
+that every later bit is one. If zero, require the first bit to be zero
+and recurse on the remaining $n-2$ bits. Both cases meet the bound.
+
+The lower bound uses the classical signed imbalance
+criterion of Shi and Yao~\cite[Lemma~4]{bdw}. When $N$ is odd,
+fix cell $(N-1,N-1)$ to one before choosing the decision tree. Leave all other unknowns free. Weight each accepting
+input by $(-1)^s$ where $s$ counts ones in the free cells. An invalid
+earlier prefix has no accepting extension. For a valid earlier prefix
+with positive minimum, the final bit at code zero is free and irrelevant,
+so its two values cancel. This case requires $N\ge2$. A previous
+minimum of zero requires all earlier entries to be one, since the
+zero code must have survived every row and each reachable set is a
+suffix. The remaining even number $d$ of free final bits must form
+a suffix of ones. Their signed sum is $\sum_{j=0}^d(-1)^j=1$, up to
+the fixed sign of the earlier rows. Thus the total is nonzero.
+
+At any accepting leaf of a deterministic decision tree, an unread free
+bit would pair off the inputs at that leaf with opposite signs.
+Some accepting leaf must therefore query all $M-(N\bmod 2)$ free cells.
+\end{proof}
+
+\paragraph{Computing just the minimum cost under the promise.}
+At each row query only the current last code. On failure pay at $t$.
+Reachability and interval piercing prove optimality. On the all-accepting
+table, flipping the zero code in any one row preserves upward closure
+but raises the minimum from zero to one. Hence exactly $N$ queries are
+necessary in the worst case, also for returning one optimal schedule.
+
+\paragraph{A conservative alternative when recognition fails.}
+For each row let $h_t$ be one past the greatest rejected code, or zero
+if there is none. Requiring last codes at least $h_t$ describes the
+largest upward closed subfamily of $\mathcal F$. Indeed all supersets
+then pass. Below $h_t$, either the current code already fails or
+inserting the last rejected time forces failure. Thus this stronger
+schedule protects against arbitrary extra resets, at possible extra
+cost. It is a different optimization target. The arguments in this
+section are paper proofs checked on finite tables in the archive.
 
 \blankpagebreak
 \section{How the hypotheses can fail}\label{sec:limits}
@@ -561,10 +672,10 @@ respective sums. The record \id{MetricSamples} requires exactly
  \forall k<J,\ \forall c\in\N,\quad
  &\exists m\in\N,\qquad n_m(m k+c)< B_m .\label{eq:lower}
 \end{align}
-The last condition separates each smaller tick from sampled image
-lengths even with fixed slack. It does not identify $J$ with a distance.
-Section~\ref{sec:real} chooses $J$ externally. A finite table of
-quadrature values cannot discharge these precision quantifiers.
+Conversely, $J\le EL$ permits $n_m=1$, $a_{m0}=mE$ and $b_{m0}=mJ$.
+Take $m=c+1$ in~\eqref{eq:lower}. Existence of such data alone therefore
+restates the comparison below. Independent geometric content comes
+from Lemma~\ref{th:real}, outside the arithmetic kernels.
 
 \begin{lemma}[Integer length comparison]\label{th:metric}
 Under~\eqref{eq:quad}--\eqref{eq:lower}, $J\le E L$.
@@ -726,12 +837,11 @@ bound already gives the length bound by integration. No subcover
 is needed for that step. Near minimizers connect lengths to distance.
 
 \begin{lemma}[Sufficient geometric data]\label{th:real}
-Let $E,L\in\N$ and $f:(M,g)\to(P,h)$ be $C^1$ with
-$f^*h\le L^2g$ as quadratic forms. Use intrinsic distances in these
-regions. For source and target tick sizes $p,q>0$, divide the physical
-metrics by $p^2,q^2$, respectively. A physical gain $C$ requires
-$L\ge Cp/q$.
-Assume $x,y$ have finite distance $d\le E$, and put
+Write $g,h$ for physical metrics divided respectively by $p^2,q^2$
+for tick sizes $p,q>0$. Let $E,L\in\N$ and $f:(M,g)\to(P,h)$ be $C^1$
+with $f^*h\le L^2 g$ as quadratic forms. A physical gain bound $C$
+permits $L=\lceil Cp/q\rceil$. For intrinsic distances in these regions,
+assume $x,y$ have finite distance $d\le E$ and put
 $D=d_h(f(x),f(y))$ and $J=\lceil D\rceil$.
 Then data satisfying~\eqref{eq:quad}--\eqref{eq:lower} exist.
 \end{lemma}
@@ -862,10 +972,10 @@ reference table, the bridge derives the strict margin. Its eleven
 hypotheses include argmax selection and the adverse score bounds.
 The formal bound uses the decision radius at every boundary, including
 a possible reset at $0$ or $N$. The count at $N$ excludes a reset at $N$.
-To implement our finite convention and satisfy Lean's global laws, extend
-the data at $t\ge N$ with no rivals, identity updates and constant
-$\eta_N$. Greedy then keeps at $N$, so $R_N=r_N$. For $t<N$ on the extended common prefix, the arrival error at
-$t+1$ is at most $U_t(e_t)$, even before a reset. The scoring
+For $t\ge N$ extend the data by no rivals, identity updates and zero
+reset bounds. Extend every comparison policy by keeping. Greedy also
+keeps, so $R_N=r_N$. For $t<N$ on a common prefix through decision $t$,
+the arrival error at $t+1$ is at most $U_t(e_t)$ before a reset. The scoring
 error must then be at most that arrival error if kept, or $\eta_{t+1}$
 if restored. The two-token example resets before both tokens and
 retains one tick of error.
@@ -964,10 +1074,10 @@ by one tick of $1/256$. Use exact integer arithmetic and the maximum
 norm. The gains $B=L=1$ follow by subtraction. The first coordinate
 accumulates one tick per step, attaining $K/256$ immediately before a
 full refresh every $K$ steps. Full replay returned both coordinates to the
-reference. Recomputing only the last transition left $127/256$ at the
-last boundary for $K=2$. For $m=\lfloor255/K\rfloor$, replay from the
-start costs $Km(m+1)/2$ extra transitions when the terminal refresh is
-skipped.
+reference. With only the last transition replayed and $K=2$, the
+error was $127/256$ just after the last refresh at $s=254$ and $129/256$
+at $s=256$. We skip the terminal refresh. Full replay thus costs
+$Km(m+1)/2$ extra transitions for $m=\lfloor255/K\rfloor$.
 
 \begin{table}[ht]
 \centering\small
@@ -1015,6 +1125,212 @@ approximation radius. We make no inference about the five unobserved responses,
 realized path agreement or performance on ordinary requests.
 
 \blankpagebreak
+\section{Which speculative outputs need a certificate?}\label{sec:publication}
+
+\paragraph{A fixed point and a published prefix.}
+Fix the context $h$, evaluator, external inputs and tie rule. For $K$
+positions define $T(y)_i=f(h,y_{<i})$ with zero-based indices.
+Agreement on $j$ leading entries implies agreement on at least
+$\min(j+1,K)$ after applying $T$. Thus $T^K$ is constant on blocks
+of length $K$. Its value is fixed since $T$ commutes with its powers,
+and is the unique fixed point. From all zeroes, writing one at index
+zero and copying the previous entry elsewhere takes exactly $K$ steps.
+This is the Jacobi view of decoding~\cite{santilli,fu}. Solving a prefix
+of equations does not solve the remaining equations.
+
+Given $D$ proposals and $r$ initial matches, a verifier can publish the
+matches and one correction if $r<D$, or one bonus if $r=D$. A stop rule
+or budget may shorten this window, even to zero. A bonus after $D=K$
+matches lies beyond the original $K$ equations. In the pending-input
+convention a context of length $L=b+1$ has $b$ cached inputs. The
+untruncated call commits $b+(r+1)=L+r$ inputs. Its last output remains
+pending. Every published decision, including a correction or bonus,
+requires a common-prefix argument. Chaining calls requires restoration
+of the history invariant at each cut.
+
+\paragraph{Two obligations behind a minimum.}
+Fix the same $N$ reference decisions for every policy. Let
+$\mathcal I$ consist of nonempty required intervals. The reduction needs
+\[
+ \forall P\subseteq\{0,\ldots,N-1\},\qquad
+ \mathrm{Cert}(P)\ \Longleftrightarrow\
+       \forall I\in\mathcal I,\ P\cap I\ne\varnothing .
+\]
+The reverse implication gives feasibility of the greedy plan. The
+forward implication transfers the packing lower bound to every certified
+competitor. A restriction on allowable actions can invalidate the answer.
+For the single interval $[0,1]$, if only $\{0\}$ is permitted, choosing
+the right endpoint is infeasible.
+
+The row flag in \id{GreedyPacking} records a failed baseline under
+Section~\ref{sec:rows}. Under the more general
+Theorem~\ref{th:reach}, use $m_t\ne\bot$ and left endpoint $m_t$.
+A cursor stores the code of the most recent payment. Buying at the
+first uncovered right endpoint produces another interval disjoint from
+all earlier witnesses. The \id{PublishedRows.optimum} theorem takes
+the verifier's agreement on all covered reference histories and the
+output horizon as explicit premises. The count bound concerns that
+fixed horizon even if only a shorter window is emitted.
+
+\paragraph{Independent check.}
+There are $(N+1)!$ nonempty suffix tables, each with $2^N$ schedules.
+For $0\le N\le6$, direct evaluation and hitting agreed on 347,741
+table--schedule pairs (110,234 feasible). In all 5,913 families,
+minimum cost equalled the greedy count and maximum packing size.
+The empty horizon contributes one family and one pair.
+
+\blankpagebreak
+\section{What can a state reset remove?}\label{sec:static}
+A static per-layer embedding (PLE), its convolution history and the
+attention key/value cache have distinct roles. In the examined Q4 Lite
+path~\cite{strata}, a two-gram and a three-gram index the table.
+A gated term and its causal convolution enter four residual streams
+before attention in layer 1 (zero-based). A separate optional mixer acts
+within a position before a feed-forward write.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{engram_hc.png}
+\caption{Direct reads and same-position mixing in the examined path.
+The four taps operate on normalized gated values. Earlier hidden
+states can already carry information from the entire prefix.
+The diagram omits intervening computation.}
+\label{fig:ple}
+\end{figure}
+
+\paragraph{Causality requires a history invariant.}
+If two inputs agree through position $t$, deterministic lookup under the
+same table and boundary history agrees there. Operations are shared.
+Two distinct causal predictors can simply return different constants. Under prefix causality of
+the incoming hidden states this propagates through the gate, the taps
+at offsets $0,3,6,9$ and same-position mixing. Position $t$ reads $x_t$
+and predicts $x_{t+1}$. A fixed prompt supplies the initial history.
+The \id{PrefixCone} counterexample substitutes a rejected future token
+for a missing predecessor and breaks equality at the first lookup.
+
+For four scalar coordinates the optional mixing matrix is
+$D=(255/256)I+J/1024$ with $J$ the all-ones matrix. Both sums are one,
+and $(Dx)_i-(Dx)_j=(255/256)(x_i-x_j)$. The mean component survives.
+An additive write, routing change or stale history can enlarge error
+after this step. In particular, this mixing identity does not explain
+a switch of output language. The model of causal dependencies constrains
+which values can be read. It supplies no evidence of future user input.
+
+\blankpagebreak
+\subsection{A changed table can survive an exact reset}
+On a fixed reference history let $z$ use the reference state and table,
+$y$ use the approximate state with that table and $q$ use the same
+approximate state with the replacement table. These are final score
+vectors with identical candidate indexing. Assume coordinate bounds
+$\lvert z_i-y_i\rvert\le G_te_t$ and $\lvert y_i-q_i\rvert\le b_t$.
+Then $e_t\le R_t$ gives the sufficient strict test
+\[
+ z_w-z_j>2(G_tR_t+b_t)\qquad(j\ne w).
+\]
+The \id{TableGap} arithmetic uses the triangle inequality. When
+$z=y=(2,1)$ and $q=(1,2)$, $b_t=1$ permits a reversal even at zero state
+error. When $z=y=(2,0)$ and $q=(1,1)$, equality permits a tie.
+
+\paragraph{Connection to the schedule.}
+Suppose $b_t$ bounds the direct effect uniformly over the relevant
+states for every compared policy. Use $u'_t=u_t$, $v'_{tj}=v_{tj}+2b_t$
+and shift every approximate score to $q'_i=q_i+b_t$. The shift preserves
+the argmax in exact arithmetic. Equation~\eqref{eq:read} now follows with the same $G_t$.
+This substitution is an algebraic argument. A table-induced change in
+persistent state must also enter the future transition or reset bounds.
+Rebuild the tests and check reset safety and the interval hypotheses
+again. Even a zero residual can fail the new score test.
+
+\subsection{Paired measurements on stored rows}
+Before reading the sampled vectors we
+\href{https://github.com/zapabob/photon-reset-certificates/tree/f6ae6923cb789b190b1510f46c450d6f9734f406/extensions/engram}{fixed the indices and test}.
+The headers and provider summaries were already known. We sampled
+32 times independently with replacement from all 160,003,584 indices
+of each aligned 128-coordinate table~\cite{tables}, including any unused
+rows. Two decoders compared exact squared errors against BF16 using
+rational arithmetic and an integer grid. All reference norms were positive.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Format & Bytes per row & Bytes per 16 requests & Median relative $\ell_2$ error\\
+\midrule
+BF16 & 256 & 4,096 & reference\\
+Q8\_0 & 136 & 2,176 & 0.005198\\
+IQ4\_NL & 72 & 1,152 & 0.074764\\
+\bottomrule
+\end{tabular}
+\end{center}
+Q8\_0 had lower squared error on all 32 draws, with no ties.
+Under the single prespecified null of equally probable signs conditional
+on unequal errors, the exact two-sided sign test gives
+$p=2/2^{32}=1/2{,}147{,}483{,}648$. The median describes rowwise relative
+errors. The BF16 tensor alone occupies 40,960,917,504 bytes. The
+measurement checked 15,424 payload bytes including headers. These are
+logical sizes and sampled ranges. The data provide no final-score
+bound $b_t$, workload frequencies, disk bandwidth or answer-quality
+estimate. For an elementary counterexample take a reference row $(1,1)$
+and approximations $(2,1)$ and $(1,3)$. Their squared errors are 1 and 4.
+Under $H(x)=(2x_1,3)$ only the closer approximation flips the winner.
+
+\blankpagebreak
+\section{A device test that fails strict parity}\label{sec:device}
+\paragraph{Rollback contract.}
+In \id{PrefixKV}, appending at the live frontier preserves earlier
+words at every head, including any scale needed to interpret those
+words. After temporary writes, clip the length and restore the correct
+auxiliary state at the cut. Deterministic folds over valid masked reads
+then agree with a run that wrote only the retained prefix. This requires
+a correct snapshot of recurrent and indexer state. For a shared-scale
+counterexample, keep the code 1 but let a rejected suffix change its
+scale from 1 to 100. Moving a pointer back leaves the wrong value.
+Causal masking alone cannot exclude this behavior.
+
+\paragraph{Controls and observations.}
+A preliminary check found matching outputs in five comparisons and
+different first-row hashes in all five, including before the first stop.
+The follow-up~\cite{strata} used a GeForce RTX 5060 Ti, a Qwen4-35B-A3B
+GSQ-RCO IQ3\_S trunk with IQ4\_NL PLE, greedy decoding and suffix
+proposals. Three sequential processes executed 28 synthetic requests.
+One dropped a deferred window at each of two adjacent boundaries,
+one used a matched cap without a stop, and one used fresh prefill.
+We fixed speculative costs and disabled CPU prompt sharing.
+Strict parity required equal emitted IDs, first winners, first-row
+bits and all four end-of-request fingerprints.
+
+\begin{table}[ht]
+\centering\small
+\caption{Matching pairs by phase. First rows include 248,320 logits.
+Pairs reuse requests. No independent-trial interpretation applies.}
+\label{tab:stop}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Phase & Pairs & IDs & Winner & Row bits & Four hashes\\
+\midrule
+Initial and repeat & 9 & 9 & 9 & 9 & 9\\
+Boundaries and repeats & 9 & 9 & 9 & 9 & 4\\
+Alternate continuation & 3 & 3 & 3 & 3 & 3\\
+Two-token cap & 3 & 3 & 3 & 3 & 3\\
+Continuation after cap & 3 & 3 & 3 & 1 & 1\\
+\midrule
+Total & 27 & 27 & 27 & 25 & 20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation.}
+The five boundary discrepancies concerned PLE history sampled after a
+discard. They do not establish subsequent reuse. Both live continuations
+after the cap differed from fresh prefill, even without a stop. Recurrent
+state, KV and pooled keys differed. Among these two pairs the largest
+absolute logit difference was 1.143534 and the smallest gap was
+12.120308 (rounded). Each observed first-row gap exceeded twice its
+pair's maximum difference in both directions on all 27 comparisons.
+This retrospective check uses both rows. It gives no bound on an unseen
+row. The public aggregate reproduces the failed verdict. It cannot
+reconstruct private raw captures or establish the cause of divergence.
+
+\blankpagebreak
 \section{Relation to prior work}\label{sec:related}
 \paragraph{Recursive decoding.}
 The exact distributional result in PHOTON is Theorem B.6 in the ACL
@@ -1042,32 +1358,33 @@ witness for every policy that spends fewer resets. Neither the factor
 two nor the prefix induction alone is a novelty claim.
 
 \paragraph{Origin of the scheduling rule.}
-Selecting the first uncovered right endpoint is the classical solution
-to interval piercing~\cite[Sec.~2.1]{katz}. Theorem~\ref{th:pierce}
-identifies when a decoder's admissible reset times form those intervals.
-Neither the greedy algorithm nor the disjoint-interval lower bound is new.
+Selecting the first uncovered right endpoint is classical interval
+piercing~\cite[Sec.~2.1]{katz}. Theorem~\ref{th:pierce} supplies sufficient
+conditions. Theorem~\ref{th:reach} characterizes representability for
+fixed tests. The greedy algorithm and packing bound are classical.
 What requires proof here is the connection to the changing incoming radius,
 the computed score boxes and the coupled token trajectory. For example,
 in Figure~\ref{fig:floor}, the successful last reset times at $t=2$
 are $\{0,2\}$. Filling the hole would falsely certify a single reset
 at $1$. An arbitrary relaxation to intervals can thus lose soundness.
 
-\paragraph{Other architectures.}
-Speculative decoding~\cite{leviathan} corrects proposals to
-preserve a distribution. Our certificate refers to a deterministic
-target. In Qwen Sparse Attention~\cite[Sec.~2.1.2]{qsa}, preserving
-selected blocks would require additional score and candidate-set
-conditions. Doubly stochastic residual mixing~\cite{mhc} constrains a
-different axis. Neither property supplies the gains in~\eqref{eq:affine}.
+\paragraph{Search and inference.}
+The frontier walk resembles saddleback search~\cite{search}.
+Here queries concern last-reset acceptance and the promise
+allows nonmonotone raw rows. Speculative decoding~\cite{leviathan}
+can preserve a distribution. We consider deterministic targets.
+VerKV~\cite{verkv} estimates attention error for retrieval.
+Qwen Sparse Attention~\cite[Sec.~2.1.2]{qsa} needs separate block-selection
+bounds. Neither attention accuracy nor residual mixing~\cite{mhc}
+supplies the score bounds here.
 
 \section{Conclusion}
-For an explicit sequence of score tests, the first loss of certification
-is an optimal time to restore under the floor and unit-cost assumptions.
-The reachable-choice criterion characterizes the interval reduction
-even when the equal-count radius guarantee fails.
-A decoder study still needs paired bottlenecks at the same state,
-post-restoration joint errors and score bounds on held-out common prefixes.
-One violation refutes a proposed uniform calibration.
+For fixed last-reset tests, reachability determines when to use
+interval piercing. Computing the frontier under a promise takes linear
+queries. Certifying the promise can require quadratic work.
+A deployed policy still needs justified state and score bounds, including
+after restoration. A single violation refutes uniform calibration.
+Minimizing certified resets does not minimize latency.
 
 \blankpagebreak
 \appendix
@@ -1075,17 +1392,17 @@ One violation refutes a proposed uniform calibration.
 \paragraph{Materials.}
 The companion archive includes the Lean sources, an imported-declaration
 audit, the Coq development, seven SMT queries, the deterministic plan,
-the replay timings, the partial Strata score log and both Manim sources.
-The manifest binds the individual files. The checkers read local files
-and write fresh build directories. They do not require a model download.
-The live gap collector is separate. The archive's \tc{README.md} identifies
-the exact commands, prerequisites and expected outputs. The
-\href{https://github.com/zapabob/photon-reset-certificates/tree/v1.2.0}{versioned sources}
-and \href{https://doi.org/10.5281/zenodo.25150207}{archival record}
-include the original VM logs and a separate Windows Lean audit.
+the replay timings, the partial Strata score log and three figure sources.
+The \href{https://github.com/zapabob/photon-reset-certificates/tree/v1.3.0}{v1.3.0 tag}
+and \href{https://doi.org/10.5281/zenodo.25164508}{corresponding archive}
+bind the paper, sources and replication records. The \tc{README.md}
+lists the commands. The proof and enumeration checks run offline.
+Fetching the sampled embedding rows requires public weight access.
+The \href{https://doi.org/10.5281/zenodo.25150207}{previous archive}
+retains the original VM logs and Windows audit.
 
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{0.26\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Question & How to invalidate or reproduce the reported result\\
 \midrule
@@ -1123,8 +1440,10 @@ The controlled records use synthetic inputs. The small inference study
 used purpose-written prompts and contains no private conversations or
 model weights. ChatGPT Pro and OpenAI Codex assisted with the proof
 construction, code, checks, graphics, literature search and drafting.
-A ChatGPT Pro Linux VM checked the combined Lean sources,
-Coq, Z3 and cvc5. The local Lean replay used the same source bytes.
+A ChatGPT Pro Linux VM checked the earlier Lean, Coq and SMT files.
+For this revision ChatGPT (displayed as 6 Pro) helped audit the
+assumptions and enumerate interval families. The new kernel replays
+used local Lean and containerized Coq. The VM did not run the GPU tests.
 Gemini 4 Neon (Medium), via the agy CLI, challenged the quantifiers
 in Section~\ref{sec:uniform} and the reset example. Gemini Neon also
 reviewed Sections~\ref{sec:rows}--\ref{sec:reach} via its web interface.
@@ -1132,8 +1451,72 @@ Automated checks and model critiques do not constitute peer review.
 The contribution is conditional on the documented interface and bounds.
 
 \blankpagebreak
+\section{Checks added in version 1.3.0}\label{app:added}
+\paragraph{Decision-tree challenge.}
+For a finite input class $C$ and the desired output function, the
+minimum worst-case depth is zero on a constant class. Otherwise minimize
+$1+\max(d(C_0),d(C_1))$ over cells splitting $C$ into two nonempty
+classes. On the promise tasks start with just the upward closed inputs.
+The file \tc{extensions/scan/oracle.py} evaluates feasibility by enumerating
+schedules and solves this recurrence through four decisions. The last
+column below asks for a rejection or all minima. For five decisions
+we checked algorithm costs and adversaries exhaustively and omitted
+the minimax recursion.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & Tables & Cost & Minima & Recognition & Joint\\
+\midrule
+0 & 1 & 0 & 0 & 0 & 0\\
+1 & 2 & 1 & 1 & 0 & 1\\
+2 & 8 & 2 & 3 & 3 & 3\\
+3 & 64 & 3 & 5 & 5 & 6\\
+4 & 1,024 & 4 & 7 & 10 & 10\\
+5 & 32,768 & 5 & 9 & 14 & 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Machine-checked part.}
+The \id{ReachScan} files index the first decision by row 1.
+They prove the candidate range, first success and exact no-hole
+test. Given suffix reachability at each prefix, the verified version
+counts even a known diagonal hit, so the cost is $N+b_{N-1}\le2N$
+for positive $N$. The diagonal saving, lower bounds and odd-bit
+recognition algorithm are proved on paper.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Supplementary group & Lean & Coq & Definitions per system\\
+\midrule
+Publication, rollback, Jacobi and packing & 58 & 58 & 40\\
+Table scores and causal inputs & 10 & 10 & 11\\
+Four-stream mixing & 32 & 32 & 10\\
+Ranked masses and scalar inequalities & 37 & 33 & 11\\
+Downstream routing & 27 & 27 & 25\\
+Finite Holm control & 30 & 30 & 13\\
+Missing-test counterexample & 26 & 26 & 16\\
+Reachable scan & 5 & 5 & 7\\
+\midrule
+Total & 225 & 221 & 133\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are declaration counts, including auxiliary lemmas, from eight
+additional groups. Fresh imports report empty global axiom inventories
+relative to explicit hypotheses. Neither equivalent implementations
+nor calibrated gains follow from these counts. A downstream router
+can change its selected set after a small upstream perturbation.
+The separate finite Holm check assumes valid marginal tests for the
+true nulls. On 180 equiprobable atoms, shrinking a family from nine to
+three after selected failures gives 15 false-rejection events. Retaining
+all nine slots with unavailable $p$-values set to one gives six. This
+control is separate from the single embedding-table test.
+
+\blankpagebreak
+\small\raggedright
 \begin{thebibliography}{12}
-\setlength{\itemsep}{0.65em}
+\setlength{\itemsep}{0.24em}
 \bibitem{photon}
 Y. Ichikawa, N. Takagi, T. Nakagawa, Y. Kanazawa and A. Sakai.
 PHOTON: Hierarchical Autoregressive Modeling for Lightspeed and Memory-Efficient
@@ -1196,5 +1579,40 @@ On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training
 \bibitem{mhc}
 Z. Xie et al. mHC: Manifold-Constrained Hyper-Connections.
 \href{https://arxiv.org/abs/2512.24880v2}{arXiv:2512.24880v2}, 2026.
+\bibitem{santilli}
+A. Santilli et al. Accelerating Transformer Inference for Translation via
+Parallel Decoding. In \emph{ACL}, pp.~12336--12355, 2023.
+\href{https://aclanthology.org/2023.acl-long.689/}{doi:10.18653/v1/2023.acl-long.689}.
+
+\bibitem{fu}
+Y. Fu, P. Bailis, I. Stoica and H. Zhang. Break the Sequential Dependency
+of LLM Inference Using Lookahead Decoding. \emph{PMLR} 235,
+14060--14079, 2024.
+\href{https://proceedings.mlr.press/v235/fu24a.html}{Proceedings entry}.
+
+\bibitem{search}
+M. R. Cappelle, L. R. Foulds and H. J. Longo. Searching Monotone Arrays:
+A Survey. \emph{Algorithms} 15(1), 10, 2022.
+\href{https://doi.org/10.3390/a15010010}{doi:10.3390/a15010010}.
+
+\bibitem{bdw}
+H. Buhrman and R. de Wolf. Complexity measures and decision tree
+complexity: a survey. \emph{Theoretical Computer Science} 288,
+21--43, 2002.
+\href{https://doi.org/10.1016/S0304-3975(01)00144-X}{doi:10.1016/S0304-3975(01)00144-X}.
+
+\bibitem{verkv}
+D. Jha, G. Kumar, A. Chowdhury, K. K. Agrawal and A. Desai.
+Verify Before You Fetch: Reliable KV Cache Compression for LLM Inference.
+\href{https://arxiv.org/abs/2611.11319}{arXiv:2611.11319}, 2026.
+
+\bibitem{strata}
+R. Minegishi and Strata contributors. Strata, Q4 Lite.
+\href{https://github.com/zapabob/Strata/tree/7758bb4a59abfe4387a35d91da5ccbcaf70e6f2e/engine}{Source at v0.11.18}
+and \href{https://github.com/zapabob/Strata/tree/78b407707e95efecb11277759546a651bc0b22be/research/certified-kv/control}{paired control protocol and aggregate}, December 2026.
+
+\bibitem{tables}
+Unsloth. Qwen4-35B-A3B-GGUF, external embedding tables.
+\href{https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/engram}{Pinned revision 3260a77d}, accessed 14 December 2026.
 \end{thebibliography}
 \end{document}

@@ -21,6 +21,11 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS --quiet
           python3 -I -B reproduce.py
+          python3 -I -B extensions/verify_extensions.py --manifest
+          python3 -I -B extensions/row-audit/check.py
+          python3 -I -B extensions/scan/scan.py
+          python3 -I -B extensions/scan/oracle.py
+          python3 -I -B extensions/stop-controls/check.py
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             grep -Fx "version: ${GITHUB_REF_NAME#v}" CITATION.cff
           fi
@@ -36,6 +41,10 @@ jobs:
           tar --zstd -xf lean.tar.zst
           cd "$GITHUB_WORKSPACE"
           python3 -I -B reproduce.py --quick --lean "$RUNNER_TEMP/lean-4.36.0-linux/bin/lean"
+      - name: Replay the eight extension groups with the same Lean and offline Coq image
+        run: |
+          python3 -I -B extensions/verify_extensions.py --manifest \
+            --lean "$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" --coq-image proof-replay
       - name: Compare release archives with the checked out tag
         if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')
         env:

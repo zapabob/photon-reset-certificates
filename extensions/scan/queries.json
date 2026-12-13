@@ -1,0 +1,44 @@
+[
+  {
+    "horizon": 0,
+    "max_promised": 0,
+    "max_validation": 0,
+    "promised": 1,
+    "tables": 1
+  },
+  {
+    "horizon": 1,
+    "max_promised": 1,
+    "max_validation": 1,
+    "promised": 2,
+    "tables": 2
+  },
+  {
+    "horizon": 2,
+    "max_promised": 3,
+    "max_validation": 3,
+    "promised": 7,
+    "tables": 8
+  },
+  {
+    "horizon": 3,
+    "max_promised": 5,
+    "max_validation": 6,
+    "promised": 46,
+    "tables": 64
+  },
+  {
+    "horizon": 4,
+    "max_promised": 7,
+    "max_validation": 10,
+    "promised": 593,
+    "tables": 1024
+  },
+  {
+    "horizon": 5,
+    "max_promised": 9,
+    "max_validation": 15,
+    "promised": 15220,
+    "tables": 32768
+  }
+]

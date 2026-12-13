@@ -1,0 +1,119 @@
+{
+  "order": [
+    "cost",
+    "minima",
+    "recognition",
+    "recognition+minima"
+  ],
+  "results": [
+    {
+      "T": 0,
+      "tables": 1,
+      "closed": 1,
+      "interior_plan_pairs": 1,
+      "alternating_sum": 1,
+      "max_probes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimax": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "T": 1,
+      "tables": 2,
+      "closed": 2,
+      "interior_plan_pairs": 3,
+      "alternating_sum": 1,
+      "max_probes": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "minimax": [
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "T": 2,
+      "tables": 8,
+      "closed": 7,
+      "interior_plan_pairs": 17,
+      "alternating_sum": -1,
+      "max_probes": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "minimax": [
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "T": 3,
+      "tables": 64,
+      "closed": 46,
+      "interior_plan_pairs": 193,
+      "alternating_sum": -1,
+      "max_probes": [
+        3,
+        5,
+        5,
+        6
+      ],
+      "minimax": [
+        3,
+        5,
+        5,
+        6
+      ]
+    },
+    {
+      "T": 4,
+      "tables": 1024,
+      "closed": 593,
+      "interior_plan_pairs": 4385,
+      "alternating_sum": 1,
+      "max_probes": [
+        4,
+        7,
+        10,
+        10
+      ],
+      "minimax": [
+        4,
+        7,
+        10,
+        10
+      ]
+    },
+    {
+      "T": 5,
+      "tables": 32768,
+      "closed": 15220,
+      "interior_plan_pairs": 199233,
+      "alternating_sum": 1,
+      "max_probes": [
+        5,
+        9,
+        14,
+        15
+      ],
+      "minimax": null
+    }
+  ]
+}

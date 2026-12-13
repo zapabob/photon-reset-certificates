@@ -1,6 +1,6 @@
 # What can a speculative decoder safely publish?
 
-This supplement is independent of the archived [v1.2 article](../../README.md).
+This supplement extends the [v1.2 article](https://doi.org/10.5281/zenodo.25150207).
 Its four modules separate a fixed-point statement, the publication rule,
 a cache model and the unit-cost lower bound. The two kernels check separate
 implementations. We do not prove that the implementations are equivalent.
@@ -88,7 +88,11 @@ in a particular quantizer.
 
 [PublishedRows.lean](PublishedRows.lean) and [PublishedRows.v](PublishedRows.v)
 use a **fixed** reference decision horizon $0\le t<T$ across policies.
-A failure is a row whose **no-reset certificate** fails. A rejected draft,
+With suffix rows, flag a row when its no-reset certificate fails. For
+general fixed tests with an upward closed schedule family, flag it when
+its minimum **reachable** code is positive and use the corresponding
+paid time as the left endpoint. See the [two-row example](../row-audit/)
+and [frontier algorithm](../scan/). A rejected draft,
 a small observed margin under another policy, or an accidental token match
 does not define that row. Before applying this reduction, prove that
 certified feasibility is equivalent to hitting each failure interval

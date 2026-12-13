@@ -1,0 +1,30 @@
+{
+  "coq_version": [
+    "The Coq Proof Assistant, version 8.16.1",
+    "compiled with OCaml 4.13.1"
+  ],
+  "coqchk": "PASS",
+  "declarations": [
+    "ReachScan.scanSpec",
+    "ReachScan.candidates",
+    "ReachScan.stepMin",
+    "ReachScan.suffixIff",
+    "ReachScan.walkBound",
+    "ReachScan.K",
+    "ReachScan.Safe",
+    "ReachScan.Suffix",
+    "ReachScan.NoHoles",
+    "ReachScan.scan",
+    "ReachScan.step",
+    "ReachScan.walk"
+  ],
+  "definitions_per_kernel": 7,
+  "global_axioms": [],
+  "lean_trust": 0,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "sha256": {
+    "ReachScan.lean": "7b0567e4eca2e2e642e20fa4692dadeb47add30555c2314a3c4555c492298577",
+    "ReachScan.v": "1cf16eb33bcab7fd8edd1b3ecd8e5862fc431a7c5e3defeaeefee8230e19fbf9"
+  },
+  "theorems_per_kernel": 5
+}

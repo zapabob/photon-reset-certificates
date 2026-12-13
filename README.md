@@ -2,7 +2,7 @@
 
 **Ryo Minegishi** · Independent Researcher, Japan · [ORCID](https://orcid.org/0009-0007-1271-0690)
 
-[Read the paper](paper/Minimum_Reset_Certificates.pdf) · [TeX](paper/main.tex) · [Archive and citation](https://doi.org/10.5281/zenodo.25150207) · [Release v1.2.0](https://github.com/zapabob/photon-reset-certificates/releases/tag/v1.2.0)
+[Read the paper](paper/Minimum_Reset_Certificates.pdf) · [TeX](paper/main.tex) · [Archive and citation](https://doi.org/10.5281/zenodo.25164508) · [Release v1.3.0](https://github.com/zapabob/photon-reset-certificates/releases/tag/v1.3.0)
 
 Given reference scores, how often must a decoder restore its state to certify the same greedy choices? If a restored state is safe, its residual is a lower bound on the incoming radius, and the test and transition are monotone in the required directions, waiting until the next uncertified decision minimizes the number of restorations on every prefix. At the same count it also minimizes the next incoming radius. The guarantee applies to policies certifying the same independent score intervals. It does not predict inference speed.
 
@@ -10,10 +10,21 @@ For fixed acceptance tests, a schedule family is representable by interval hits 
 
 ![Times 1 and 3 hit every required interval. The disjoint intervals from 0 to 1 and from 2 to 3 force at least two hits.](paper/piercing.png)
 
+## What changed in 1.3.0
+
+The [previous version](https://doi.org/10.5281/zenodo.25150207) established the fixed-test criterion. The revision separates four tasks on arbitrary binary last-reset tables with a safe diagonal. For N positive, computing the minimum cost takes N queries given the closure promise, and reporting all reachable minima takes 2N−1. Recognizing closure costs N(N+1)/2 minus the parity of N. Reporting all minima on success brings that cost to N(N+1)/2. These are deterministic worst cases in the [membership model](extensions/scan/). A decoder with structured state transitions may expose more information per operation.
+
+* [Scan and decision trees](extensions/scan/) compare the algorithms with exact minimax depths through four decisions and all tables through five. The machine-checked walk counts known diagonal probes and gives 2N. The sharper query bounds have paper proofs.
+* [Independent interval check](extensions/row-audit/) exhausts 5,913 suffix families, including the empty horizon, and 347,741 table–schedule pairs.
+* [Speculative verification](extensions/speculative/) checks the emitted window, rollback hypotheses, strict causality and the matching disjoint-interval witness.
+* [Embedding tables and causal history](extensions/engram/) report the frozen 32-row comparison. Lower row error cannot guarantee a preserved greedy token. The [four-stream proof](extensions/residual-mix/) isolates mixing before an additive write.
+* [Device controls](extensions/stop-controls/) preserve a failed strict gate. Output IDs agreed in all 27 dependent comparisons. Two first logit rows and seven groups of state fingerprints differed.
+* [Routing](extensions/rank16/), [the missing-test example](extensions/rank16/statistics/) and [finite error control](extensions/rank16/statistics/control/) are supplementary checks. They establish no gain in model quality or speed.
+
 ## Read the argument
 
 1. [Recursive arithmetic](proofs/PhotonRecGenPeano.lean) defines order, addition and multiplication from zero and successor. The code works inside Lean's inductive type theory. It makes no claim to construct real analysis or the Lean kernel inside first-order Peano arithmetic.
-2. [Squared-speed comparisons](proofs/PhotonGeometricPolicy.lean) and [partition sums](proofs/PhotonLengthTransport.lean) imply an integer distance bound. Section 13 supplies the premises from Riemannian data. Section 14 proves that compactness of individual path images cannot ensure a uniform gain. The differential comparisons, integration, choice of near minimizers and calibration of actual model distances are analytic obligations outside the arithmetic proof.
+2. [Squared-speed comparisons](proofs/PhotonGeometricPolicy.lean) and [partition sums](proofs/PhotonLengthTransport.lean) imply an integer distance bound. Section 15 supplies the premises from Riemannian data. Section 16 proves that compactness of individual path images cannot ensure a uniform gain. The differential comparisons, integration, choice of near minimizers and calibration of actual model distances are analytic obligations outside the arithmetic proof.
 3. [Score boxes](proofs/PhotonRecGenRobust.lean) and the [trace diagnostic](proofs/PhotonRecGenTrace.lean) produce a first adverse comparison. A corner of the box need not be realizable by a decoder. One-sided deviations are sufficient to propagate a [common prefix](proofs/PhotonPrefixVM.lean).
 4. [Scheduling](proofs/PhotonRecGenSchedule.lean) compares counts and radii together. [Interval piercing](proofs/PhotonIntervalPiercing.lean) proves that every required interval must contain a reset. The [combined theorem](proofs/PhotonMetricPiercing.lean) is `PhotonGeometricPolicy.metricPathAndPiercing`. Its assumptions are explicit. It does not certify every model or every sampler.
 5. [Independent Coq proofs](independent/) establish the scalar comparison, prefix induction, schedule dominance, length bound and a separate interval argument. The [VM evidence guide](evidence/vm/README.md) identifies the exact inputs, counts and scope. The two encodings are not proven equivalent. [Seven small SMT queries](evidence/smt03/) check local implications.
@@ -27,7 +38,7 @@ A counterexample explains why reset safety alone does not suffice. At the last d
 
 ## Reproduce
 
-Use a writable clean checkout of tag `v1.2.0` or extract `Minimum_Reset_Evidence.zip` into a new directory. Keep original line endings and use Python 3.10 or newer with assertions enabled. No model, network, GPU, account or private data is needed after installing the chosen dependencies.
+Use a writable clean checkout of tag `v1.3.0` or extract `Minimum_Reset_Evidence.zip` into a new directory. Keep original line endings and use Python 3.12 with assertions enabled. The offline checks need no model, network, GPU or private data. Decoding the sampled embedding vectors again requires the public byte ranges or a verified local cache.
 
 ```sh
 python -I -B reproduce.py
@@ -43,7 +54,7 @@ python -m pip install z3-solver==4.15.1.0 cvc5==1.5.0
 python -I -B reproduce.py --quick --smt
 ```
 
-Build the paper with three passes of pdfLaTeX in `paper/` or run `tectonic --untrusted main.tex`. Both PNGs are supplied. Regenerating the graphics is optional. The [intervals](piercing_figure/README.md) and [counterexample](figure/README.md) include Manim sources, numerical checks and rendering records. Fonts, TeX distributions and PDF metadata can change binary output. Compare the archived PDF against the manifest to check its identity.
+Build the paper with three passes of pdfLaTeX in `paper/` or run `tectonic --untrusted main.tex`. All three PNGs are supplied. Regenerating the graphics is optional. The [intervals](piercing_figure/README.md), [counterexample](figure/README.md) and [embedding diagram](extensions/engram/figure/README.md) include Manim sources, numerical checks and rendering records. Fonts, TeX distributions and PDF metadata can change binary output. Compare the archived PDF against the manifest to check its identity.
 
 ## What should match
 
@@ -65,8 +76,23 @@ The additional imported-definition and interval comparisons are post hoc determi
 
 The optional live Strata collector is specific to a Windows setup with C and H drives and a local service. The public log contains score pairs and admission labels. The offline calculation uses saved rows before the timeout. It cannot recover discarded bytes or validate language quality, path equality, real gains, or approximation errors. Model weights, private settings, conversations and voice assets are excluded.
 
+## Recheck the revision
+
+Run the following in the repository root. The last command rebuilds all eight groups with both kernels. Add `--coq-image IMAGE` to select a local image. The same commands work in an extracted evidence archive.
+
+~~~sh
+python -I -B extensions/verify_extensions.py --manifest
+python -I -B extensions/row-audit/check.py
+python -I -B extensions/scan/scan.py
+python -I -B extensions/scan/oracle.py
+python -I -B extensions/stop-controls/check.py
+python -I -B extensions/verify_extensions.py --manifest --lean lean
+~~~
+
+The eight groups contain 225 Lean and 221 Coq theorems, including auxiliary results, and 133 definitions per system. Their checked global axiom sets are empty. Explicit hypotheses remain. The original real-analysis development retains the stated assumptions. [Audit notes](evidence/discussion/Revision-1.3.md) distinguish the local kernel runs, independent checks and model critiques. The four published assets are built by `release_assets.py OUTPUT` and checked by `verify_release.py OUTPUT`. Use the release tag that matches the files.
+
 ## Provenance and licenses
 
-This is a standalone preprint and reproducibility package. The [earlier paper](https://doi.org/10.5281/zenodo.25092667) is cited for background. Its 169-claim inventory is separate. The [periodic replay sources and records](https://github.com/zapabob/Strata/tree/07fa56ae7079e966c5b0d56990f872c893feaee9/tests/hyper_photon/recgen_control) were preserved from Strata. The reference server reported native engine 0.1.79. That version string does not identify its binary with the repository commit. ChatGPT Pro and OpenAI Codex assisted with the manuscript, proofs, figures, experiments and checks. The [Japanese mathematical exchange](evidence/discussion/Neon-discussion-ja.md) preserves the five prompts and replies from Gemini 4 Neon (Medium), selected as `gemini-4-neon-medium` via agy. Six further replies from Gemini Neon via the web interface are recorded separately in the same file. The initial XHigh request timed out without a reply. Section 14 fixes the endpoints and makes the length tolerance tend to zero. The uniform bound is a separate hypothesis. This exchange records model-assisted criticism, including errors corrected in follow-up discussion. It is not peer review.
+This is a standalone preprint and reproducibility package. The [earlier paper](https://doi.org/10.5281/zenodo.25092667) is cited for background. Its 169-claim inventory is separate. The [periodic replay sources and records](https://github.com/zapabob/Strata/tree/07fa56ae7079e966c5b0d56990f872c893feaee9/tests/hyper_photon/recgen_control) were preserved from Strata. The reference server reported native engine 0.1.79. That version string does not identify its binary with the repository commit. ChatGPT Pro and OpenAI Codex assisted with the manuscript, proofs, figures, experiments and checks. The [Japanese mathematical exchange](evidence/discussion/Neon-discussion-ja.md) preserves the five prompts and replies from Gemini 4 Neon (Medium), selected as `gemini-4-neon-medium` via agy. Six further replies from Gemini Neon via the web interface are recorded separately in the same file. The initial XHigh request timed out without a reply. Section 16 fixes the endpoints and makes the length tolerance tend to zero. The uniform bound is a separate hypothesis. This exchange records model-assisted criticism, including errors corrected in follow-up discussion. It is not peer review.
 
 Copyright 2026 Ryo Minegishi. Text, figures and data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original proof and program sources are licensed under the [MIT license](LICENSE_CODE_MIT.txt). Third-party tools and references retain their own terms.

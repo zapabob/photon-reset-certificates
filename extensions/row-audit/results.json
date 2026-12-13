@@ -1,0 +1,229 @@
+{
+  "by_horizon": [
+    {
+      "T": 0,
+      "families": 1,
+      "feasible_pairs": 1,
+      "interval_subsets": 1,
+      "minimum_count_histogram": [
+        1
+      ],
+      "schedule_pairs": 1
+    },
+    {
+      "T": 1,
+      "families": 2,
+      "feasible_pairs": 3,
+      "interval_subsets": 3,
+      "minimum_count_histogram": [
+        1,
+        1
+      ],
+      "schedule_pairs": 4
+    },
+    {
+      "T": 2,
+      "families": 6,
+      "feasible_pairs": 14,
+      "interval_subsets": 15,
+      "minimum_count_histogram": [
+        1,
+        4,
+        1
+      ],
+      "schedule_pairs": 24
+    },
+    {
+      "T": 3,
+      "families": 24,
+      "feasible_pairs": 92,
+      "interval_subsets": 105,
+      "minimum_count_histogram": [
+        1,
+        13,
+        9,
+        1
+      ],
+      "schedule_pairs": 192
+    },
+    {
+      "T": 4,
+      "families": 120,
+      "feasible_pairs": 782,
+      "interval_subsets": 945,
+      "minimum_count_histogram": [
+        1,
+        42,
+        60,
+        16,
+        1
+      ],
+      "schedule_pairs": 1920
+    },
+    {
+      "T": 5,
+      "families": 720,
+      "feasible_pairs": 8164,
+      "interval_subsets": 10395,
+      "minimum_count_histogram": [
+        1,
+        143,
+        372,
+        178,
+        25,
+        1
+      ],
+      "schedule_pairs": 23040
+    },
+    {
+      "T": 6,
+      "families": 5040,
+      "feasible_pairs": 101178,
+      "interval_subsets": 135135,
+      "minimum_count_histogram": [
+        1,
+        522,
+        2309,
+        1756,
+        415,
+        36,
+        1
+      ],
+      "schedule_pairs": 322560
+    }
+  ],
+  "radius": [
+    {
+      "accepted": [
+        [
+          null,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "early": {
+        "paid": [
+          0
+        ],
+        "scoring": [
+          0,
+          0
+        ],
+        "terminal": 0
+      },
+      "final_multiplier": 1,
+      "greedy": {
+        "paid": [
+          1
+        ],
+        "scoring": [
+          2,
+          1
+        ],
+        "terminal": 1
+      },
+      "greedy_minimizes_terminal_at_minimum_count": false
+    },
+    {
+      "accepted": [
+        [
+          null,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "early": {
+        "paid": [
+          0
+        ],
+        "scoring": [
+          0,
+          0
+        ],
+        "terminal": 0
+      },
+      "final_multiplier": 0,
+      "greedy": {
+        "paid": [
+          1
+        ],
+        "scoring": [
+          2,
+          1
+        ],
+        "terminal": 0
+      },
+      "greedy_minimizes_terminal_at_minimum_count": true
+    }
+  ],
+  "reachability": {
+    "accepted": [
+      [
+        0
+      ],
+      [
+        null,
+        1
+      ]
+    ],
+    "feasible_schedules": [
+      [
+        0,
+        1
+      ]
+    ],
+    "naive_intervals": [
+      [
+        0,
+        0
+      ]
+    ],
+    "naive_schedules": [
+      [
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "reachable": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "reachable_intervals": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "totals": {
+    "T=0..6": {
+      "families": 5913,
+      "feasible_pairs": 110234,
+      "interval_subsets": 146599,
+      "schedule_pairs": 347741
+    },
+    "T=1..6": {
+      "families": 5912,
+      "feasible_pairs": 110233,
+      "interval_subsets": 146598,
+      "schedule_pairs": 347740
+    }
+  }
+}
