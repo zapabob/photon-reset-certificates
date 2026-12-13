@@ -1,0 +1,32 @@
+Coq length transport replay, 2026-12-13
+network disabled, one CPU, 512 MiB container memory
+Docker image photon-coq:bookworm-20261213
+Image ID sha256:c60e5c7f2784afeef2a0e95b8d2aa5834f812b1a4ea78d97dbfbdef523fd1f9d
+Length.v SHA-256 2a56e3adca6fdf582ceb3aaaaa7d1d147103b436f0eea7629ed6faceeef76cbe
+
+coqc --version
+coqc -q Length.v
+The Coq Proof Assistant, version 8.16.1
+compiled with OCaml 4.13.1
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+
+coqchk Length
+Modules were successfully checked
+
+coqc1.log SHA-256 8573d0ec37069c0849f1e7d1aa843d3439d07c74c5d6f46eb1a6f76c535d732e exit 0
+coqchk1.log SHA-256 7a69c2b1e74031075e5df3889faa47ca65c0ef1792284f556e65a3268858f6ea exit 0
+Verified all 15 named results, including transport_bound and triangle_bound.

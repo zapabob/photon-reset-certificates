@@ -1,0 +1,877 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=24mm,bottom=24mm,left=25mm,right=25mm,headheight=14pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,array,tabularx,xcolor,microtype,fancyhdr}
+\usepackage{xurl}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{14324B}
+\definecolor{accent}{HTML}{00685F}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,
+ pdftitle={Minimum-Reset Certificates for Greedy Decoding with Inexact State Restoration},
+ pdfauthor={Ryo Minegishi},pdfkeywords={greedy decoding, program verification, RecGen, reset policy, Lean, Coq}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{Minimum-reset certificates for greedy decoding}}
+\fancyhead[R]{\small R. Minegishi}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\thepage}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dotminus}{\mathbin{\dot{-}}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\pass}{\mathsf{Pass}}
+\newcommand{\pre}{\mathcal{P}}
+\newcommand{\true}{\mathsf{true}}
+\newcommand{\tc}[1]{\texttt{#1}}
+\newcommand{\id}[1]{\textcolor{ink}{\texttt{#1}}}
+\newcommand{\blankpagebreak}{\clearpage}
+\begin{document}
+\thispagestyle{opening}
+\begin{center}
+{\sffamily\bfseries\LARGE\color{ink} Minimum-Reset Certificates for Greedy\\[0.18em]
+Decoding with Inexact State Restoration\par}
+\vspace{0.8em}
+{\large Ryo Minegishi}\\[0.22em]
+{\small Independent Researcher, Japan \quad
+\href{https://orcid.org/0009-0007-1271-0690}{ORCID 0009-0007-1271-0690}}\\[0.28em]
+{\small 13 December 2026 \quad
+\href{https://doi.org/10.5281/zenodo.25150207}{doi:10.5281/zenodo.25150207}}
+\end{center}
+
+\begin{abstract}
+A decoder can save work by reusing an approximate state, but a single
+changed token can invalidate every later error estimate. We ask how few
+state restorations suffice to certify a given greedy trace when a restoration
+can itself leave error. We distinguish one-sided bounds for preserving a
+prefix from independent symmetric intervals for worst-case certification.
+An executable test is sound and complete for strict victory in this product.
+On rejection it identifies the earliest failing time and rival. Under
+monotone updates, safe resets and a lower bound on incoming radii,
+resetting immediately before the first uncertified decision minimizes
+the number of resets on every prefix. At equal counts it minimizes the
+next incoming radius. Any cheaper policy admits an explicit adverse score
+table. We derive an interval piercing formulation and a three-step
+counterexample without the lower bound. We give a Riemannian sufficient
+condition for the error estimates, separate its analytic assumptions
+from the verified integer reasoning, and report Lean and Coq proofs
+alongside exhaustive checks on 31,176 scheduling instances. The guarantee for a concrete decoder requires independently
+justified state and score bounds. It gives no distributional guarantee
+for sampling and does not minimize latency in general.
+\end{abstract}
+
+\section{When should a decoder restore state?}
+A recursive decoder may carry a compact representation of what it has
+generated instead of encoding the generated text again. In PHOTON,
+Ichikawa et al.~\cite{photon} establish equality of output laws under an
+exact bottleneck consistency assumption. Consider a practical discrepancy
+that is small but nonzero. At a step with a wide score gap it may have no
+effect. At a near tie, even a small discrepancy can change the next token.
+A fixed refresh period ignores this difference. Replaying only the last
+transition can leave earlier errors in the cache.
+
+We study a finite reference trace, with one opportunity to restore the joint
+cache and hidden state immediately before each decision. The decoder
+receives conservative error bounds and the reference score gaps.
+Our question is operational. Among policies that can certify every
+decision under those bounds, how many restorations are necessary?
+This is a problem about verification with supplied information.
+Computing reference scores online may itself consume the savings.
+
+The main result is a prefix-by-prefix comparison with every feasible
+schedule, including one chosen with knowledge of the entire trace.
+We connect interval piercing to a test that uses only the current row
+and incoming radius. The proof makes the residual bound explicit.
+Failure has two meanings. A rejected
+score box contains a constructive witness. An uncertified execution can still emit the reference tokens.
+
+\blankpagebreak
+\section{Model and timing convention}\label{sec:model}
+Let $t=0,\ldots,N-1$ index individual decisions. Include any length,
+end-of-sequence or within-chunk decision that can change later computation.
+Write $w_t,\widehat w_t$ for the reference and approximate choices, and
+$\pre_t$ for equality of the choices at every $i<t$. For each reference
+prefix fix a finite nonempty candidate set $C_t$ with proposed winner $w_t$.
+Write $u_t$ for its reference score and $v_{tj}$ for the score of rival $j$,
+where $0\le j<n_t=|C_t|-1$. The proposal need not be verified in advance.
+A candidate set with no rivals is allowed. A change of mask that adds an
+unlisted rival falls outside this specification.
+
+\paragraph{Four quantities at a boundary.}
+Write $r_t$ for the incoming radius of the approximation, $a_t\in\{0,1\}$
+for the decision to restore, $R_t$ for the radius used to certify a score
+and $e_t$ for the actual joint-state error at scoring time. The accounting
+recurrence is
+\begin{equation}\label{eq:schedule}
+ R_t=\begin{cases}r_t & a_t=0,\\ \eta_t & a_t=1,\end{cases}
+ \qquad r_{t+1}=U_t(R_t),\qquad c_{t+1}=c_t+a_t,\qquad c_0=0.
+\end{equation}
+Here $\eta_t$ is an upper bound on the post-restoration error, including
+any cache error. It can be positive. The number $c_n$ counts restorations
+strictly before $n$. The terminal incoming radius $r_N$ is measured before
+any optional action at $N$. We take no terminal action and set $R_N=r_N$.
+We use the affine example
+\begin{equation}\label{eq:affine}
+ U_t(R)=L_t R+\delta_t,\qquad \epsilon_t(R)=G_t R ,
+\end{equation}
+where all quantities are nonnegative. A policy can be described by a
+Boolean function of $t$ and $r_t$. Every fixed action sequence is included.
+The data $u,v,n,G,L,\delta,\eta$ are common to all compared policies.
+
+\paragraph{What a decoder must provide.}
+Initially $e_0\le R_0$. Under $\pre_t$ both choices belong to $C_t$ and the
+approximation selects a maximizer of its scores $\widehat s_t$ on $C_t$.
+For every rival require
+\begin{equation}\label{eq:read}
+ u_t\le\widehat s_t(w_t)+G_te_t,\qquad
+ \widehat s_t(j)\le v_{tj}+G_te_t .
+\end{equation}
+Only deviations adverse to the reference choice matter. Once $\pre_{t+1}$
+has been established, require $e_{t+1}\le U_t(e_t)$ for an ordinary next
+boundary and $e_{t+1}\le\eta_{t+1}$ for a restored one. At the terminal
+boundary take the ordinary update when $N>0$. This order of hypotheses avoids using
+the current choice to justify its own score comparison.
+
+\paragraph{Arithmetic domain.}
+The core programs use natural-number ticks. Scores can be translated by
+a common offset before conversion. The conversion must preserve the
+comparisons being certified, with any rounding charged to the stated
+bounds. A fractional gain cannot simply be truncated to a natural number.
+Section~\ref{sec:transport} gives a separate scaling argument.
+We do not transfer a discontinuous argmax through a global continuity
+assumption.
+
+\blankpagebreak
+\section{A complete test for independent score intervals}\label{sec:box}
+For a reference score $x$ and radius $\epsilon$, define the box coordinate
+\[
+ I(x,\epsilon)=\{a\in\N\mid x\le a+\epsilon,\ a\le x+\epsilon\}.
+\]
+Write $x\dotminus\epsilon=\max(0,x-\epsilon)$. The reference row determines
+the product $I(u,\epsilon)\times\prod_{j<n}I(v_j,\epsilon)$. All coordinates
+can vary independently. The test at radius $R$ is
+\begin{equation}\label{eq:pass}
+ \pass_t(R)\quad\Longleftrightarrow\quad
+ \forall j<n_t,\quad v_{tj}+2\epsilon_t(R)<u_t .
+\end{equation}
+It is downward closed in $R$. Its implementation uses addition and strict
+comparison, so small scores require no signed subtraction.
+
+\begin{theorem}[Exact rejection witness]\label{th:box}
+For a fixed row, the proposed winner is strictly greater than every rival
+at every point of the product if and only if the test passes. In a finite
+sequence of rows, the first rejecting row and its least rejecting rival
+give the lexicographically first possible violation over the entire
+product of reference-prefix score tables.
+\end{theorem}
+\begin{proof}
+Write $a$ and $b$ for an allowed winner and rival score. For a passing
+comparison, $b+\epsilon\le v_j+2\epsilon<u\le a+\epsilon$. Cancelling
+$\epsilon$ gives $b<a$. Conversely, use the same corner for all rivals,
+\[
+ a=u\dotminus\epsilon,\qquad b_j=v_j+\epsilon.
+\]
+Both endpoints are allowed. The equivalence
+$u\dotminus\epsilon\le y\ \Leftrightarrow\ u\le y+\epsilon$
+follows by cancelling successors in pairs. Hence
+$a\le b_j$ exactly at a failed comparison. This also covers $u<\epsilon$.
+Scanning in time order and then in rival order selects the first failure.
+The joint corner is an allowed table, and no earlier comparison can fail
+by the forward implication. An empty scan succeeds.
+\end{proof}
+
+\paragraph{Boundary cases.}
+At $(u,v,\epsilon)=(3,1,1)$ the corner is $(2,2)$. Replacing $>$ by
+$\ge$ in the winning condition would admit a tie. At $(1,0,2)$ the
+corner is $(0,2)$. The first example is enough to break path agreement
+when a maximizer can be chosen arbitrarily. The second explains why the
+clipped endpoint appears in the witness.
+
+\paragraph{How to read a diagnostic.}
+For the correlated scores $(2+s,1+s)$ with $s\in\{-1,0,1\}$, the
+reference always wins. The product at radius one contains $(1,2)$,
+which the common shift cannot produce. Similarly, rows after an earlier
+divergence are counterfactual scores on the reference prefixes.
+Completeness holds for the prescribed product, including these rows.
+A physical decoder can use sound over-approximations and receive an
+inconclusive result. A fixed tie rule might also preserve an output that
+the strict test rejects.
+
+\blankpagebreak
+\section{From a certificate to a generated prefix}\label{sec:prefix}
+\begin{theorem}[Common-prefix preservation]\label{th:prefix}
+For a fixed schedule satisfying the obligations of Section~\ref{sec:model},
+suppose $\pass_t(R_t)$ holds for all $t<N$. Then $\pre_n$ and
+$e_n\le R_n$ hold for every $n\le N$, with $R_N=r_N$. In particular,
+the two greedy executions agree through $N$ decisions.
+\end{theorem}
+\begin{proof}
+At zero the prefix is empty and the initial bound is given.
+Assume the two conclusions at $t<N$. Membership and the score bounds
+are available under $\pre_t$. If the approximation selects a rival $j$,
+then, using nonnegativity of $G_t$,
+\[
+ \widehat s_t(j)+G_tR_t
+ \le v_{tj}+2G_tR_t < u_t
+ \le \widehat s_t(w_t)+G_tR_t .
+\]
+Cancellation contradicts approximate maximality. Thus $\pre_{t+1}$ holds.
+Only now can we apply the state bound on this branch. An ordinary step
+gives $e_{t+1}\le U_t(e_t)\le U_t(R_t)=r_{t+1}$. A reset before the
+next decision gives $e_{t+1}\le\eta_{t+1}$. These are exactly the two
+cases of~\eqref{eq:schedule}. Induction proves both claims together.
+\end{proof}
+
+\subsection{Obtaining a local transition bound}\label{sec:transport}
+In a PHOTON-style update let $x=(k,h)$ combine the relevant cache and
+hidden state. For a fixed realized branch write $E_t(x)$ for the
+re-encoded bottleneck and $b_t(x)$ for the recursive one. Include any
+context needed by the encoder in $x$. Define
+$F_t(x)=A_t(x,E_t(x))$, where $A_t$ includes the summary and state update.
+With state distance $d$ and bottleneck distance $d_B$, assume
+\begin{align*}
+ d(A_t(\widehat x,a),A_t(\widehat x,b))&\le B_t d_B(a,b),\\
+ d(F_t(\widehat x),F_t(x))&\le L_t d(\widehat x,x).
+\end{align*}
+For an ordinary step insert $F_t(\widehat x)$ in the triangle inequality.
+One may then use
+$\delta_t=B_t d_B(b_t(\widehat x),E_t(\widehat x))$ or a uniform upper
+bound for the compared policies. Both bottlenecks must be evaluated at the
+\emph{same approximate state}. A measured average loss supplies no such
+uniform bound. A change in a sampled token or an internal selection rule
+may cross a discontinuity, so the branch and the compared state pairs
+matter.
+
+\paragraph{Fixed-point scaling.}
+For nonnegative integers with $D>0$ satisfying
+$D e_{i+1}\le l e_i+b d_i$, $e_0\le\eta$, define
+$H_0=\eta$ and $H_{i+1}=lH_i+bD^i d_i$.
+Multiplying the step inequality by $D^i$ and using induction gives
+$D^i e_i\le H_i$. This window lemma avoids division. The end-to-end
+policy proof uses integer gains and does not presume a verified
+floating-point conversion or a measured encoder gain.
+
+\blankpagebreak
+\section{From squared speeds to integer error bounds}\label{sec:metric}
+A bound on a differential compares tangent vectors. Our decision rule
+needs a bound on a distance in whole ticks. This section gives an
+arithmetic interface between those statements. Section~\ref{sec:real}
+constructs its inputs by a separate argument in real analysis.
+
+\paragraph{A certificate indexed by precision.}
+Fix $E,J,L\in\N$. Think of $E$ as a source distance cap, $J$ as the least
+integer upper bound on the image distance and $L$ as a gain.
+For each $m\in\N$ supply a partition size $n_m$ and two arrays
+$a_{mi},b_{mi}\in\N$ indexed by $i<n_m$. Write $A_m,B_m$ for their
+respective sums. The record \id{MetricSamples} requires exactly
+\begin{align}
+ b_{mi}^2 &\le (L a_{mi})^2 &&(m\in\N,\ i<n_m),\label{eq:quad}\\
+ A_m &\le n_m(m E+2) &&(m\in\N),\label{eq:upper}\\
+ \forall k<J,\ \forall c\in\N,\quad
+ &\exists m\in\N,\qquad n_m(m k+c)< B_m .\label{eq:lower}
+\end{align}
+The last condition separates each smaller tick from sampled image
+lengths even with fixed slack. It does not identify $J$ with a distance.
+Section~\ref{sec:real} chooses $J$ externally. A finite table of
+quadrature values cannot discharge these precision quantifiers.
+
+\begin{lemma}[Integer length comparison]\label{th:metric}
+Under~\eqref{eq:quad}--\eqref{eq:lower}, $J\le E L$.
+\end{lemma}
+\begin{proof}
+For natural $x$, $x^2+1\le (x+1)^2$ by the successor equations
+for multiplication. Thus $b>La$ would give $b^2>(La)^2$ by monotonicity.
+Sum $b_{mi}\le a_{mi}L$ by induction on the number of terms, using
+$(x+y)L=xL+yL$. Distributing the resulting bound gives
+\[
+ B_m\le A_m L\le n_m\bigl(m(E L)+2L\bigr).
+\]
+If $EL<J$, choose $k=EL$ and $c=2L$ in~\eqref{eq:lower}. Its witness
+contradicts this upper bound at the very same $m$. The proof includes
+$L=0$ and neither divides by a partition size nor extracts a limit.
+\end{proof}
+
+\paragraph{Composition.}
+Use independent witnesses for the exact state map and for the change of
+bottleneck at fixed approximate state. Let their endpoint ticks be $J,H$,
+source caps $e_t,d_t$ and gains $L_t,B_t$. Use a common target distance
+and tick for both terms of the triangle inequality. If arrival error is at most
+$J+H$ and $d_t B_t\le\delta_t$, the lemma gives the ordinary bound
+$e_t L_t+\delta_t$. For each adverse score comparison supply a witness
+with gain $G_t$ and endpoint tick at least the adverse deviation.
+This gives~\eqref{eq:read}. The Lean theorem \id{sampledCoupling}
+performs these substitutions on the relevant common histories.
+Membership, calibration, selection and restoration remain obligations.
+
+\blankpagebreak
+\section{A Riemannian realization of the certificate}\label{sec:real}
+This section is a paper proof. We use the complete ordered real field,
+the Archimedean property, the chain rule, Riemann integration of piecewise
+continuous functions and the usual definition of Riemannian length
+and distance~\cite{lee}. We assume a supplied family of near-minimizing
+curves or countable choice of such curves. These analytic facts are
+outside the arithmetic kernel audit.
+
+\begin{lemma}[Sufficient geometric data]\label{th:real}
+Let $E,L\in\N$ and $f:(M,g)\to(P,h)$ be $C^1$ with
+$f^*h\le L^2g$ as quadratic forms. Use intrinsic distances in these
+regions. For source and target tick sizes $p,q>0$, divide the physical
+metrics by $p^2,q^2$, respectively. A physical gain $C$ requires
+$L\ge Cp/q$.
+Assume $x,y$ have finite distance $d\le E$, and put
+$D=d_h(f(x),f(y))$ and $J=\lceil D\rceil$.
+Then data satisfying~\eqref{eq:quad}--\eqref{eq:lower} exist.
+\end{lemma}
+\begin{proof}
+For each integer $m\ge1$ choose a piecewise $C^1$ curve $\gamma_m$
+from $x$ to $y$ on $[0,1]$, $C^1$ up to each piece's endpoints, of length at most
+$d+1/(4m)$. This uses the infimum, without assuming a shortest geodesic.
+At differentiability points, including zero velocities, set
+\[
+ v=\sqrt{g(\dot\gamma_m,\dot\gamma_m)},\qquad
+ w=\sqrt{h(df\,\dot\gamma_m,df\,\dot\gamma_m)} .
+\]
+The chain rule identifies $w$ with the image speed, and $w^2\le L^2v^2$.
+Choose $n_m>0$ equal subintervals, fine enough that both tagged average
+speeds differ from their integrals by less than $1/(4m)$. Use the same
+tags away from the finitely many break points. Take
+$a_{mi}=\lceil m v_i\rceil$ and $b_{mi}=\lfloor m w_i\rfloor$.
+Directed rounding gives~\eqref{eq:quad}, and
+\[
+ A_m/n_m\le m d+\tfrac14+\tfrac14+1\le mE+2,\qquad
+ B_m/n_m\ge mD-\tfrac14-1 .
+\]
+The latter uses that every image curve has length at least $D$.
+Given $k<J$, one has $D-k>0$. Choose $m$ with
+$m(D-k)>c+2$. This proves~\eqref{eq:lower}. At $m=0$ use a single zero
+in each array.
+\end{proof}
+
+\paragraph{Checks on the interpretation.}
+On the line with $g=e^{2x}\,dx^2$, translation $f(x)=x+\log 2$
+has pullback $4g$. The coordinate $z=e^x$ identifies this metric with
+$dz^2$ on the positive ray. The pair $0,\log 2$ has distances $1$ and $2$
+before and after translation. Thus $E=1,L=2,J=2$ attains the bound.
+For the state triangle use $\lceil u+v\rceil\le\lceil u\rceil+\lceil v\rceil$.
+Branch changes, masks and token selection need separate treatment.
+No Riemannian metric or differential bound is inferred from stored weights.
+
+\blankpagebreak
+\section{Minimum restoration count on every prefix}\label{sec:min}
+Say that a policy is feasible for $N$ when $\pass_t(R_t)$ holds for
+each $t<N$. All actions are available before a decision and a restoration
+costs one unit. Consider a greedy restoration policy $g$ that keeps its
+incoming state whenever it passes and restores otherwise. This choice
+of \emph{when to restore} is distinct from the greedy choice of a token.
+
+\begin{theorem}[Prefix dominance]\label{th:greedy}
+Suppose each $\pass_t$ is downward closed, each $U_t$ is monotone, and
+\begin{equation}\label{eq:floor}
+ \eta_0\le r_0,\qquad
+ \pass_t(\eta_t),\qquad \eta_{t+1}\le U_t(\eta_t)
+ \quad (0\le t<N).
+\end{equation}
+Then $g$ is feasible. For every feasible policy $p$, at every $n\le N$,
+\begin{equation}\label{eq:opt}
+ c_n^g\le c_n^p,\qquad
+ c_n^g=c_n^p\ \Longrightarrow\ r_n^g\le r_n^p .
+\end{equation}
+\end{theorem}
+\begin{proof}
+For every policy, even an infeasible one, $\eta_t\le r_t$ by induction.
+Indeed $\eta_t\le R_t$ regardless of the action, and
+$\eta_{t+1}\le U_t(\eta_t)\le U_t(R_t)$. The policy $g$ is feasible
+because it either keeps a passing radius or chooses $\eta_t$.
+
+Both relations in~\eqref{eq:opt} start at equality. Suppose they hold
+at $t$. If both keep, the counts stay unchanged and monotonicity preserves
+the radius comparison when the counts agree. If both restore, the counts
+increase equally and the new radii coincide. If only $p$ restores, $g$ has
+strictly fewer resets after the decision.
+
+It remains to consider the case in which only $g$ restores.
+Equal prior counts would give $r_t^g\le r_t^p$, so feasibility of the
+kept alternative and downward closure would force $g$ to keep, a
+contradiction. Thus $g$ had at least one reset to spare. Its new count
+is at most the alternative's, and $\eta_t\le r_t^p$ gives
+$U_t(\eta_t)\le U_t(r_t^p)$. This proves the simultaneous invariant.
+\end{proof}
+
+\begin{corollary}[A witness against every cheaper policy]\label{cor:witness}
+For the score test~\eqref{eq:pass}, every policy with $c_N^p<c_N^g$
+admits a time and an allowed score table with a tie or reversal.
+\end{corollary}
+\begin{proof}
+Scan the chosen radii of $p$. If every test passed,
+Theorem~\ref{th:greedy} would contradict the count inequality.
+At a failure the corner of Theorem~\ref{th:box} is a witness.
+\end{proof}
+The reference scores and gains are fixed across policies. If a different
+policy changes those data, the comparison no longer applies. A cheaper
+policy might still work for a particular correlated implementation.
+
+\blankpagebreak
+\section{Which intervals must a policy hit?}\label{sec:pierce}
+Denote by $\rho_{s,t}$ the radius at $t$ if the last reset was at
+$s\le t$. Then $\rho_{s,t}=U_{t-1}\circ\cdots\circ U_s(\eta_s)$, with
+empty composition equal to the identity. Write $\rho_{-1,t}$ for the
+no-reset run starting at $r_0$. The floor condition and monotonicity
+give
+\[
+ \rho_{-1,t}\ge\rho_{0,t}\ge\cdots\ge\rho_{t,t}.
+\]
+Indeed, for consecutive reset times propagate
+$U_s(\eta_s)\ge\eta_{s+1}$ through the common suffix. The initial
+comparison propagates $r_0\ge\eta_0$.
+
+\begin{theorem}[Interval representation]\label{th:pierce}
+Under~\eqref{eq:floor} and the hypotheses of Theorem~\ref{th:greedy},
+use the closed integer interval
+$[\ell_t,t]$ for every $t<N$ where $\pass_t(\rho_{-1,t})$ fails, with
+$\ell_t=\min\{s\in[0,t]:\pass_t(\rho_{s,t})\}$.
+A policy is feasible exactly when its reset times hit every interval.
+Greedy takes the right endpoint of each as yet unhit interval in time order.
+\end{theorem}
+\begin{proof}
+Reset safety makes the set nonempty. By downward closure its members
+form a suffix. If the no-reset radius passes, every schedule passes.
+Otherwise some reset is required and the last one through $t$ must lie
+in the suffix. Any hit suffices since a still later reset through $t$
+also belongs to the suffix. Before acting, the incoming radius passes
+exactly when no interval was required or a hit at $\ell_t\le s<t$ exists.
+A reset at $t$ may supply the first hit.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\linewidth]{piercing.png}
+\caption{For $r_0=4$, $U_t(R)=R+1$, $\eta_t=1$ and safe thresholds
+$(4,2,3,2,2)$, times $1$ and $3$ hit all four intervals.
+The disjoint intervals $[0,1]$ and $[2,3]$ force at least two hits.}
+\label{fig:hit}
+\end{figure}
+
+\paragraph{A lower bound visible in the trace.}
+The triggering intervals are pairwise disjoint. Each new one ends later
+and excludes the preceding selected endpoint, so it starts strictly after
+that endpoint. Every feasible policy therefore spends at least one reset
+per triggering interval. This gives a second count proof, while
+Theorem~\ref{th:greedy} also proves radius dominance. One can carry the
+radius forward and scan the current row without constructing intervals.
+
+\blankpagebreak
+\section{How the hypotheses can fail}\label{sec:limits}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.97\linewidth]{reset_floor.png}
+\caption{A three-step counterexample. Each arrow runs from the incoming
+radius to the radius used for scoring. All updates are identities. A reset
+at time zero can achieve a smaller radius than the reset available at time
+one. The two schedules certify the same reference choices.}
+\label{fig:floor}
+\end{figure}
+
+\paragraph{A reset can become less effective.}
+In Figure~\ref{fig:floor}, take one rival with score zero, $G_t=1$ and
+winner scores $7,5,1$. The largest safe integer radii are $3,2,0$.
+All resets are safe. Only the transition from time zero to one violates
+the floor condition. The greedy policy waits, then restores twice.
+The early policy restores once and keeps the resulting radius of zero.
+Since a no-reset schedule fails at time one, the optimum is exactly one.
+Thus safety of every reset alone does not imply
+Theorem~\ref{th:greedy}. The example disproves the general guarantee
+without that hypothesis. It does not make the hypothesis necessary on
+every individual input.
+
+\paragraph{Minimum count need not minimize replay time.}
+Take $r_0=1$, identity updates, zero restored radii and safe thresholds
+$1,0$. Give the two resets prices $1,2$. The greedy policy pays two at
+time one. Resetting at time zero costs one and also certifies both
+decisions. Both schedules minimize the number of resets.
+A system that replays a growing history needs a separate cost model.
+
+\paragraph{What if a reset is unsafe?}
+Under the floor inequality, every policy has $R_t\ge\eta_t$.
+If even $\eta_t$ fails, downward closure precludes every passing
+choice at that time. A useful implementation reports this failure rather
+than repeating an ineffective reset. This implication follows from the
+floor invariant. The optimality theorem assumes it never arises.
+
+\blankpagebreak
+\section{Machine-checked scope and trusted assumptions}\label{sec:formal}
+The Lean development starts from the inductive natural numbers, zero,
+successor, structural recursion and induction. It defines $a+0=a$,
+$a+S(b)=S(a+b)$, $0\cdot d=0$ and $S(n)\cdot d=n\cdot d+d$.
+Order reduces to truth for $0\le b$, falsity for $S(a)\le0$ and
+predecessor comparison for $S(a)\le S(b)$. Strict order uses $S(a)\le b$.
+The proofs derive transitivity, monotonicity and cancellation before the
+decision results. Token equality is decidable where a distinction between
+the winner and a rival is needed.
+
+\begin{table}[ht]
+\centering\small
+\caption{Selected proof interfaces. Names refer to declarations in the
+accompanying sources. Counts include supporting lemmas.}
+\label{tab:proof}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Executable or proof entry point\\
+\midrule
+One row & \id{checkIff}, \id{rejectWitness} establish both directions and
+give an endpoint counterexample.\\
+Trace diagnostic & \id{checkTraceIff}, \id{diagnoseIff}, \id{rejectTrace}
+certify the first failing row and rival.\\
+Conditional execution & \id{finiteGreedyPath} carries agreement and error
+together. \id{strictThresholdSharpness} checks the tie.\\
+Restoration & \id{greedyOptimal} proves count and radius dominance for an
+abstract test. \id{robustOptimal} specializes the test to scores.\\
+Lower bound & \id{cheaperWitness} and \id{floorCounterexample} check
+Corollary~\ref{cor:witness} and Figure~\ref{fig:floor}.\\
+Composition & \id{metricPathAndPiercing} derives path preservation and prefix dominance against every hitting policy.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Policy and execution.}
+From certification and coverage of every eligible rival by the
+reference table, the bridge derives the strict margin. Its eleven
+hypotheses include argmax selection and the adverse score bounds.
+The formal bound uses the decision radius at every boundary, including
+a possible reset at $0$ or $N$. The count at $N$ excludes a reset at $N$.
+To implement our finite convention and satisfy Lean's global laws, extend
+the data at $t\ge N$ with no rivals, identity updates and constant
+$\eta_N$. Greedy then keeps at $N$, so $R_N=r_N$. The bridge bounds
+every arrival error by $U_t(e_t)$, even before a reset. The scoring
+error must then be at most that arrival error if kept, or $\eta_{t+1}$
+if restored. The two-token example resets before both tokens and
+retains one tick of error.
+
+\paragraph{Independent kernel.}
+In Coq, \tc{Replay.v} proves the scalar box equivalence,
+prefix agreement and schedule dominance. All candidates are scored,
+deviations are two-sided and reset $t$ controls the next boundary.
+\tc{Length.v} proves integer length comparison from the linear speed
+bound. Both define two-constructor naturals. \tc{GreedyPiercing.v}
+uses Coq's Peano naturals and constructive list lemmas to prove the
+disjoint-interval lower bound and optimality for valid intervals ordered
+by right endpoint. These independent proofs do not reproduce the full
+Lean composition or establish equivalence of the encodings.
+
+\paragraph{Audit.}
+Lean 4.36.0 checked 180 named results in 21 modules, including
+66 on arithmetic and policies, 14 separate causal-mask results,
+39 on prefixes, 26 on composition and examples, 20 on piercing and
+15 on transport and its use. All 180 axiom reports were empty.
+Coq 8.16.1 reported 58 closed declarations across three files.
+\tc{coqchk} accepted all three.
+An empty axiom report means no extra axioms were found in those proof
+terms. Both proof assistants use inductive type theory. This is a
+Peano-style construction inside those foundations, with no asserted
+reduction of their entire logics to first-order arithmetic.
+
+\blankpagebreak
+\section{Finite challenges to the implementation}\label{sec:checks}
+We fixed a deterministic challenge before enumeration and included its
+digest and exact source hashes. Each test fails on the first disagreement.
+The tests are finite products, so their counts are descriptive. There is
+no sampling population to which a significance test would apply.
+
+\begin{table}[ht]
+\centering\small
+\caption{Enumeration against direct comparisons. The right column counts
+passing reference objects for the first two rows and feasible full action
+sequences for the last row.}
+\label{tab:enumeration}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Object & Reference instances & Concrete cases & Passing\\
+\midrule
+Decision row & 465 & 14,263 & 63\\
+Fixed-prefix trace & 28,393 & 2,394,757 & 931\\
+Three-decision schedule & 31,176 & 249,408 & 150,379\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Scores and traces.}
+Use zero, one or two rivals, reference scores in $\{0,\ldots,4\}$ and
+radii in $\{0,1,2\}$. Enumerate every nonnegative perturbed score in
+each interval. Check the pass bit, the first possible violation and
+the joint corner. For traces of length zero through two, use scores
+in $\{0,\ldots,3\}$ and radii in $\{0,1\}$. The 168 possible rows
+give $1+168+168^2=28{,}393$ reference traces. Every product includes
+all choices after an earlier failure. We found no discrepancy.
+
+\paragraph{Scheduling.}
+Use three decisions, $r_0\in\{0,1,2,3\}$, binary $\eta_0,\ldots,\eta_3$,
+binary $L_t,\delta_t$ and thresholds $T_t\in\{0,1,2\}$. The single-rival
+row $(2T_t+1,0)$ with unit readout gain realizes $R\le T_t$ exactly.
+The floor and safety filters kept 31,176 of 110,592 parameter tuples.
+For each, evaluate all eight action sequences. Compare each feasible
+prefix to the greedy count and radius in lexicographic order.
+All 124,704 comparisons of greedy results to prefix minima agreed.
+The numbers of instances with optimal counts zero through three were
+8,285, 16,369, 6,141 and 381. All five controls in
+Sections~\ref{sec:box} and~\ref{sec:limits} gave their predicted results.
+
+\paragraph{Checks at three levels.}
+The concrete enumerator uses Python integers to challenge a Python
+transcription of the tests. An additional check used \tc{lean --run} on the imported definitions. All 60,036 records (465 rows, 28,393 traces, 31,176 schedules and two controls) agreed with an independent Python oracle.
+Separately, Z3 4.15.1 and cvc5 1.5.0 agreed on seven quantifier-free
+linear integer queries. Both reported SAT for a tie and a missing
+floor and UNSAT for the other five queries. They check local algebra. The induction over
+arbitrary horizons is the responsibility of the proof assistants.
+
+\paragraph{Interval cross-check.}
+A second post hoc check covered 39,320 required intervals across
+the same 31,176 instances. The computed endpoints and reset bits agreed
+with direct replay. Exactly 150,379 of 249,408 action words were
+feasible, with identical membership under the hitting test.
+Appendix~\ref{app:reproduce} lists reproduction steps.
+
+\blankpagebreak
+\section{Empirical checks and their limits}\label{sec:empirical}
+\subsection{What replay costs in a controlled recurrence}
+To illustrate the distinction between cost and count, let
+$T((v,u),z)=(v+z,v-z)$, starting at $(0,0)$, with
+$z_i=((17i+5)\bmod 23)-11$ for $0\le i<256$. Perturb every input
+by one tick of $1/256$. Use exact integer arithmetic and the maximum
+norm. The gains $B=L=1$ follow by subtraction. The first coordinate
+accumulates one tick per step, attaining $K/256$ immediately before a
+full refresh every $K$ steps. Full replay returned both coordinates to the
+reference. Recomputing only the last transition left $127/256$ at the
+last boundary for $K=2$. For $m=\lfloor255/K\rfloor$, replay from the
+start costs $Km(m+1)/2$ extra transitions when the terminal refresh is
+skipped.
+
+\begin{table}[ht]
+\centering\small
+\caption{Shorter minus longer period, in microseconds per original
+transition including replay. Positive counts are out of 30 pairs.
+Intervals are pointwise nominal 95.72\% confidence intervals for the
+median difference.}
+\label{tab:timing}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Periods & Positive & Median & 95.72\% CI & Exact $p$ & Holm $p$\\
+\midrule
+1 vs.\ 2 & 30 & 11.255 & [10.071, 12.339] & $1.86\times10^{-9}$ & $9.31\times10^{-9}$\\
+2 vs.\ 4 & 30 & 5.922 & [5.381, 6.439] & $1.86\times10^{-9}$ & $9.31\times10^{-9}$\\
+4 vs.\ 8 & 30 & 2.787 & [2.517, 3.055] & $1.86\times10^{-9}$ & $9.31\times10^{-9}$\\
+8 vs.\ 16 & 28 & 1.321 & [1.243, 1.537] & $8.68\times10^{-7}$ & $8.68\times10^{-7}$\\
+16 vs.\ 32 & 30 & 0.663 & [0.622, 0.725] & $1.86\times10^{-9}$ & $9.31\times10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+After a separate 21-round pilot, a frozen plan specified five adjacent
+contrasts per round, randomizing pair order and order within pairs
+(seed 20261213). Each arm ran four traces. We kept all 150 pairs.
+The two-sided exact sign tests assume independent fair order assignments,
+no carryover and a sharp null of no assignment effect at either time slot.
+There were no ties. Holm adjustment covers five tests at family level 0.05.
+Ranks 10 and 21 give the intervals under independent identically
+distributed continuous differences. Discrete timing and load drift limit
+that interpretation. This is one CPython 3.12.10 thread on a Ryzen 5
+4500 with Windows x64 and other services active on 13 December 2026.
+The contrasts evaluate periodic replay in this program only.
+
+\subsection{An incomplete reference-only measurement}
+The Strata 0.1.79 engine served a Qwen4-35B-A3B IQ3\_S trunk at temperature
+zero with two reported candidates per position. Three of eight planned
+prompts reached the eight-token cap. Prompt four hit the 40-second
+socket read timeout, triggering the prespecified stop without retries.
+The remaining prompts were never sent. Across the 24 observed positions,
+reported top-two log-probability gaps ranged from 2.509785 to 17.439360
+nats. All passed hypothetical radii 0.01, 0.1 and 0.5, even with a
+$10^{-6}$ gap allowance. These dependent observations have no measured
+approximation radius. We make no inference about the five unobserved responses,
+realized path agreement or performance on ordinary requests.
+
+\blankpagebreak
+\section{Relation to prior work}\label{sec:related}
+\paragraph{Recursive decoding.}
+The exact distributional result in PHOTON is Theorem B.6 in the ACL
+version~\cite{photon} and Theorem A.6 in the corresponding arXiv version.
+The earlier geometric preprint by Minegishi~\cite{minegishi} includes
+deterministic induction under exact consistency and a separate stability
+statement for rectangular maps. We reuse that distinction between a
+state statement and a decoding statement. The present work studies
+inexact restoration, diagnoses the first failed score comparison and
+optimizes the number of interventions. The geometric equivalences and
+the earlier 169-claim certificate are outside the new proof count.
+
+\paragraph{Margins and prefix stability.}
+Worst-case interval endpoints already occur in interval bound
+propagation~\cite[Eq.~8]{gowal}. Kasa et al.~\cite[Props.~E.11--E.12]{kasa}
+analyze first divergence and propagated perturbations. Liu and
+Lin~\cite[App.~D.6]{liu} give a greedy-prefix argument from a
+state error and a score margin. Sharif~\cite[Lemma~1]{sharif} considers
+tie-aware score margins and the incompleteness of enclosures.
+Ghitu and Wicker~\cite[Prop.~4.5]{ghitu} compose position-wise guarantees
+for a poisoning threat model. Our strict comparison intentionally
+requires uniqueness. The added object of study is a policy that trades
+off immediate restoration against later feasibility, with a constructive
+witness for every policy that spends fewer resets. Neither the factor
+two nor the prefix induction alone is a novelty claim.
+
+\paragraph{Origin of the scheduling rule.}
+Selecting the first uncovered right endpoint is the classical solution
+to interval piercing~\cite[Sec.~2.1]{katz}. Theorem~\ref{th:pierce}
+identifies when a decoder's admissible reset times form those intervals.
+Neither the greedy algorithm nor the disjoint-interval lower bound is new.
+What requires proof here is the connection to the changing incoming radius,
+the computed score boxes and the coupled token trajectory. For example,
+in Figure~\ref{fig:floor}, the successful last reset times at $t=2$
+are $\{0,2\}$. Filling the hole would falsely certify a single reset
+at $1$. An arbitrary relaxation to intervals can thus lose soundness.
+
+\paragraph{Other architectures.}
+Speculative decoding~\cite{leviathan} corrects proposals to
+preserve a distribution. Our certificate refers to a deterministic
+target. In Qwen Sparse Attention~\cite[Sec.~2.1.2]{qsa}, preserving
+selected blocks would require additional score and candidate-set
+conditions. Doubly stochastic residual mixing~\cite{mhc} constrains a
+different axis. Neither property supplies the gains in~\eqref{eq:affine}.
+
+\section{Conclusion}
+For an explicit sequence of score tests, the first loss of certification
+is an optimal time to restore under the floor and unit-cost assumptions.
+The radius tie-break in~\eqref{eq:opt} is essential to the induction.
+A decoder study still needs paired bottlenecks at the same state,
+post-restoration joint errors and score bounds on held-out common prefixes.
+One violation refutes a proposed uniform calibration.
+
+\blankpagebreak
+\appendix
+\section{Reproduction and assessment}\label{app:reproduce}
+\paragraph{Materials.}
+The companion archive includes the Lean sources, an imported-declaration
+audit, the Coq development, seven SMT queries, the deterministic plan,
+the replay timings, the partial Strata score log and both Manim sources.
+The manifest binds the individual files. The checkers read local files
+and write fresh build directories. They do not require a model download.
+The optional live gap collector is separate and is not run by the
+offline reproduction procedure. The archive's \tc{README.md} identifies
+the exact commands, prerequisites and expected outputs. The
+\href{https://github.com/zapabob/photon-reset-certificates/tree/v1.0.0}{versioned sources}
+and \href{https://doi.org/10.5281/zenodo.25150207}{archival record}
+include the original VM logs and a separate Windows Lean audit.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.26\linewidth}X@{}}
+\toprule
+Question & How to invalidate or reproduce the reported result\\
+\midrule
+Proof inventory & Recompile from source with Lean 4.36.0, import all
+modules and check each named declaration. Reject a missing name, unexpected
+dependency or nonzero exit status.\\
+Independent proofs & Run \tc{coqc -q Replay.v} and \tc{coqchk Replay} in the
+Coq source directory. Repeat for \tc{Length.v} and \tc{GreedyPiercing.v}. Check 26, 15 and 17 reports, respectively.\\
+Enumeration & Rerun the integer enumeration with the recorded plan digest.
+A different earliest witness or prefix optimum is a discrepancy.
+Check the out-of-scope controls separately.\\
+Timing & Recompute counts, paired differences, order statistics, sign tests
+and Holm adjustments from the 150 recorded pairs. Repeating a timed run
+will generally give different durations.\\
+Score log & Recompute the gaps and strict comparisons from the six-decimal
+scores. Raw token bytes were checked during collection and discarded.
+They cannot be rechecked from the released numeric log.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Additional recurrence challenge.}
+In a separate three-step check start at the origin and allow the maps
+$(x+1,y-1)$, $(-y,x)$ and $(|x|,\min(x,y))$ in integer ticks.
+Perturb the approximate trajectory by $(a,-a)$ with $a\in\{-1,0,1\}$
+at each step and restoration, including the initial boundary. For periods
+$1,2,3$ there were no violations in 28,431 trajectories and 85,293
+updates. An expanding map with gain two gave seven ticks instead of
+the invalid linear cap of three. An incomplete restoration produced
+three ticks against a claimed cap of two. This challenge was developed
+separately from the schedule enumeration.
+
+\paragraph{Data and computational disclosure.}
+The controlled records use synthetic inputs. The small inference study
+used purpose-written prompts and contains no private conversations or
+model weights. ChatGPT Pro and OpenAI Codex assisted with the proof
+construction, code, checks, graphics, literature search and drafting.
+A ChatGPT Pro Linux VM checked the combined Lean sources,
+Coq, Z3 and cvc5. The local Lean replay used the same source bytes. Generative assistance
+and automated checks do not constitute external peer review.
+The contribution is conditional on the documented interface and bounds.
+
+\blankpagebreak
+\begin{thebibliography}{12}
+\setlength{\itemsep}{0.65em}
+\bibitem{photon}
+Y. Ichikawa, N. Takagi, T. Nakagawa, Y. Kanazawa and A. Sakai.
+PHOTON: Hierarchical Autoregressive Modeling for Lightspeed and Memory-Efficient
+Language Generation. In \emph{ACL 2026}, pp.~38365--38383, 2026.
+\href{https://doi.org/10.18653/v1/2026.acl-long.1778}{doi:10.18653/v1/2026.acl-long.1778}.
+See also \href{https://arxiv.org/abs/2512.20687v2}{arXiv:2512.20687v2}.
+
+\bibitem{minegishi}
+R. Minegishi. Einstein Residual Equivalence for Two-Stage Warped Products:
+Algebraic Certificates, Analytical Interpretation and Reproducible Checks.
+Zenodo, version 2.0, 11 December 2026.
+\href{https://doi.org/10.5281/zenodo.25092667}{doi:10.5281/zenodo.25092667}.
+
+\bibitem{gowal}
+S. Gowal, K. Dvijotham, R. Stanforth, R. Bunel, C. Qin, J. Uesato,
+R. Arandjelovic, T. Mann and P. Kohli.
+On the Effectiveness of Interval Bound Propagation for Training Verifiably
+Robust Models. \href{https://arxiv.org/abs/1810.12715v4}{arXiv:1810.12715v4}.
+
+\bibitem{kasa}
+S. K. Kasa, S. R. Kasa and S. Negi.
+Same Text, Different Prediction: Serving-Context Nondeterminism in Text
+Classifiers. \href{https://arxiv.org/abs/2610.09111v1}{arXiv:2610.09111v1}, 2026.
+
+\bibitem{liu}
+H. Liu and Z. Lin. Consistency-Preserving Selectivity in Mamba State
+Space Models. \href{https://arxiv.org/abs/2612.13751v1}{arXiv:2612.13751v1}, 2026.
+
+\bibitem{sharif}
+R. Sharif. The Reproducibility Criterion for Machine-Generated Evidence:
+Sufficient Conditions and Certification Limits for Independently Verifiable
+AI Decisions. \href{https://cybersecai.co.uk/papers/reproducibility-criterion/paper.pdf}{Working paper v0.5}, September 2026.
+
+\bibitem{ghitu}
+M. Ghitu and M. Wicker. Towards Poisoning Robustness Certification for
+Natural Language Generation.
+\href{https://arxiv.org/abs/2602.09757v1}{arXiv:2602.09757v1}, 2026.
+
+\bibitem{katz}
+M. J. Katz, F. Nielsen and M. Segal. Maintenance of a Piercing Set for
+Intervals with Applications. \emph{Algorithmica} 36, 59--73, 2003.
+\href{https://doi.org/10.1007/s00453-002-1006-1}{doi:10.1007/s00453-002-1006-1}.
+
+\bibitem{lee}
+J. M. Lee. \emph{Introduction to Riemannian Manifolds}, 2nd edition.
+Graduate Texts in Mathematics 176, Springer, 2018.
+\href{https://doi.org/10.1007/978-3-319-91755-9}{doi:10.1007/978-3-319-91755-9}.
+
+\bibitem{leviathan}
+Y. Leviathan, M. Kalman and Y. Matias.
+Fast Inference from Transformers via Speculative Decoding.
+In \emph{ICML}, PMLR 202, pp.~19274--19286, 2023.
+\href{https://proceedings.mlr.press/v202/leviathan23a.html}{Proceedings entry}.
+
+\bibitem{qsa}
+Z. Qiu, Z. Wang, X. Li et al.
+On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability.
+\href{https://arxiv.org/abs/2608.30320v1}{arXiv:2608.30320v1}, 2026.
+
+\bibitem{mhc}
+Z. Xie et al. mHC: Manifold-Constrained Hyper-Connections.
+\href{https://arxiv.org/abs/2512.24880v2}{arXiv:2512.24880v2}, 2026.
+\end{thebibliography}
+\end{document}

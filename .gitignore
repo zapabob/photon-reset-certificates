@@ -1,0 +1,11 @@
+__pycache__/
+*.olean
+*.ilean
+*.glob
+*.vo
+*.vos
+*.vok
+*.aux
+*.out
+.venv/
+build/

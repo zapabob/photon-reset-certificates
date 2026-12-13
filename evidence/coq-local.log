@@ -1,0 +1,13 @@
+PASS 89 archived digests and 21 source identities
+> /usr/local/bin/python -I -S -B /src/recgen_control/verify_replication.py
+Synthetic checks passed. No timing runs were made.
+Verified six periods, both negative controls, 85,293 updates and both tables.
+> /usr/local/bin/python -I -S -B /src/strata/public/gaps.py
+{"eps_micro_nats":[10000,100000,500000],"invalid":0,"max_gap":17439360,"min_gap":2509785,"model":"Qwen4-35B-A3B IQ3_S trunk","native_version":"0.1.79","passed":[[24,24],[24,24],[24,24]],"prompts":3,"service":"strata","sha256":{"PROTOCOL.md":"c6b4dbb3574e3f3a9f561e561e5a6696ac5d4d0010dee5f6a59d76123d492179","plan.json":"8ba93a6a0c9dd7c66992ba4509e2bcfa07823601f66dde17f23742a3006c1893"},"valid":24,"visible":24}
+> coqchk -silent Replay
+PASS Replay (26 closed reports)
+> coqchk -silent Length
+PASS Length (15 closed reports)
+> coqchk -silent GreedyPiercing
+PASS GreedyPiercing (17 closed reports)
+PASS selected checks

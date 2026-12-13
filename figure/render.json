@@ -1,0 +1,15 @@
+{
+  "python": "3.12.10",
+  "manim": "0.19.0",
+  "manimpango": "0.6.0",
+  "numpy": "2.5.3",
+  "font": "Segoe UI",
+  "renderer": "cairo",
+  "pixels": [
+    2400,
+    1120
+  ],
+  "figure": "reset_floor.png",
+  "sha256": "728cf7c0256473317749e4d4d08ae5be4e2ea47771b1e809cb3b9899ee80e1c8",
+  "script_sha256": "9daacbc3343a00b494c2a7473a4125f6279d48dde78e37a4b17efa4f32571e46"
+}

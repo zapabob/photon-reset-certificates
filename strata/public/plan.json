@@ -1,0 +1,30 @@
+{
+  "study": "strata-reference-gaps-1",
+  "service": "strata",
+  "native_version": "0.1.79",
+  "model": "Qwen4-35B-A3B IQ3_S trunk",
+  "route": "/v1/chat/completions",
+  "parameters": {
+    "temperature": 0,
+    "top_p": 1,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "repetition_penalty": 1,
+    "reasoning_effort": "none",
+    "max_tokens": 8,
+    "stream": false,
+    "logprobs": true,
+    "top_logprobs": 2
+  },
+  "eps_micro_nats": [10000, 100000, 500000],
+  "prompts": [
+    "List the integers from 1 through 12, separated by commas.",
+    "Repeat exactly: red blue red blue red blue red blue red blue red blue",
+    "Name ten common fruits, separated by commas.",
+    "In one sentence, describe a small boat crossing a lake at sunset.",
+    "Complete this sequence with the next ten letters: A B C D",
+    "Write a short weather report for a fictional island.",
+    "Explain in one sentence why a shadow changes length during a day.",
+    "Give ten short names for an imaginary purple flower."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "coverage": {
+    "action_words": 249408,
+    "feasible_words": 150379,
+    "fixed_word_decisions": 748224,
+    "greedy_decisions": 93528,
+    "greedy_restorations": 29794,
+    "left_endpoints": 93528,
+    "legal_models": 31176,
+    "models_by_greedy_count": [
+      8285,
+      16369,
+      6141,
+      381
+    ],
+    "parameter_tuples": 110592,
+    "piercing_words": 150379,
+    "required_intervals": 39320,
+    "single_reset_comparisons": 187056
+  },
+  "design": "post hoc deterministic check",
+  "driver_sha256": "a5a60f6bf200ceadb9637aec764cd11074fe0f46f6f4c7b56d5957a8dfa63a0b",
+  "in_domain_discrepancies": 0,
+  "inputs_sha256": {
+    "deterministic_plan.md": "ce5275568839c0ea2c849d233377e30bef2255b8e28aeedc4e1784c0ca72956d",
+    "deterministic_results.json": "614ea9c1111c4d69a42ee8ae18399fd1f7587641394ecc90306cd6682308573e"
+  },
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "lean_version": "4.36.0",
+  "modules_sha256": {
+    "PhotonIntervalPiercing": "d9c2e21fd7ce6e25e6f2fe37499f242f0fa5fa23833dddd197db1fbeb9abfbc9",
+    "PhotonRecGenMargin": "55820d567044ff2747f9ce09dcdecf1fd8a89bda13eea8a933243d80a2ddfa32",
+    "PhotonRecGenPeano": "4b2848729cdcb7e2d51169c442739abc9b08a49963b57402ce46b9c8de2613de",
+    "PhotonRecGenPolicy": "ff55764ea35b05751b0a81c7e27c0840d4702221cccf7b45f6762efa3180a01e",
+    "PhotonRecGenRobust": "4ded4c77f734120bf82eb02a4a6dd75d310604589d38e0ca908e1311444421d8",
+    "PhotonRecGenSchedule": "08beae1a8a792e9820819084ee87c4456c2f66b887f2df8018e8525f3bc208e4",
+    "PhotonRecGenTrace": "fb3755aac4092fbca3895b94f5533bc372b4bc43c4145220686a8ce8597e8923"
+  },
+  "outside_domain_control": {
+    "direct_greedy_word": "011",
+    "false_positive_words": [
+      "010",
+      "110"
+    ],
+    "model": "30200320111000",
+    "right_endpoint_word": "010",
+    "successful_times_at_2": [
+      0,
+      2
+    ]
+  },
+  "runner_sha256": "e27d6def85cd92c9cfb38599594c0a538c2ee949f510120e1a3b648bbce27e95",
+  "status": "PASS",
+  "streams": {
+    "bytes": 8199551,
+    "lean_sha256": "cb48ddb96fb6cbad350afdad975c07dfb6be35198636ea8c43575b237ef751ae",
+    "oracle_sha256": "cb48ddb96fb6cbad350afdad975c07dfb6be35198636ea8c43575b237ef751ae",
+    "records": 31177
+  }
+}

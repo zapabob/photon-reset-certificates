@@ -1,0 +1,385 @@
+{
+  "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "modules": {
+    "PhotonCausalMixing": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "b6ef625a1d0567fd9af3188ddae51c59132750fc0e80cb979d24dd8744a987b3",
+      "names": [
+        "PhotonCausalMixing.splitLast",
+        "PhotonCausalMixing.noRemainder",
+        "PhotonCausalMixing.zeroTotal",
+        "PhotonCausalMixing.zeroTerms",
+        "PhotonCausalMixing.causalIdentity"
+      ]
+    },
+    "PhotonCausalReach": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "7411db377d4d4407f45c2950452ee2a0c2101825e1c529bcded46cc4022e5ae4",
+      "names": [
+        "PhotonCausalReach.leAntisymm",
+        "PhotonCausalReach.leCases",
+        "PhotonCausalReach.leOffset",
+        "PhotonCausalReach.chainIff"
+      ]
+    },
+    "PhotonGeometricPolicy": {
+      "inputs": [
+        "PhotonLengthTransport",
+        "PhotonPolicyBridge"
+      ],
+      "sha256": "16234f6fd640c3101d5c9d656ef21adbc3de12bcdb0f4c4e3498b2333585a0b7",
+      "names": [
+        "PhotonGeometricPolicy.squareStep",
+        "PhotonGeometricPolicy.squareReflectsOrder",
+        "PhotonGeometricPolicy.metricBound",
+        "PhotonGeometricPolicy.scoreBound",
+        "PhotonGeometricPolicy.stepBound",
+        "PhotonGeometricPolicy.sampledCoupling"
+      ]
+    },
+    "PhotonIntervalPiercing": {
+      "inputs": [
+        "PhotonRecGenPolicy",
+        "PhotonRecGenTrace"
+      ],
+      "sha256": "d9c2e21fd7ce6e25e6f2fe37499f242f0fa5fa23833dddd197db1fbeb9abfbc9",
+      "names": [
+        "PhotonIntervalPiercing.restoredStart",
+        "PhotonIntervalPiercing.restoredStep",
+        "PhotonIntervalPiercing.propagate",
+        "PhotonIntervalPiercing.restoredFloor",
+        "PhotonIntervalPiercing.laterSmaller",
+        "PhotonIntervalPiercing.successfulLater",
+        "PhotonIntervalPiercing.successfulNow",
+        "PhotonIntervalPiercing.leftLeast",
+        "PhotonIntervalPiercing.successfulIff",
+        "PhotonIntervalPiercing.keep",
+        "PhotonIntervalPiercing.reset",
+        "PhotonIntervalPiercing.arrivalStep",
+        "PhotonIntervalPiercing.arrivalSubstep",
+        "PhotonIntervalPiercing.arrivalBelowBaseline",
+        "PhotonIntervalPiercing.arrivalBelowRestored",
+        "PhotonIntervalPiercing.arrivalSource",
+        "PhotonIntervalPiercing.arrivalPassIff",
+        "PhotonIntervalPiercing.feasibleIffPierces",
+        "PhotonIntervalPiercing.greedyRightEndpoint",
+        "PhotonIntervalPiercing.certifiedIffPierces"
+      ]
+    },
+    "PhotonLengthTransport": {
+      "inputs": [
+        "PhotonRecGenPeano",
+        "PhotonPolicyArithmetic"
+      ],
+      "sha256": "f3a76c9fc60d2126e390e1493d0edc1f44ef581cf02b28ec09978e13987b9898",
+      "names": [
+        "PhotonLengthTransport.addMul",
+        "PhotonLengthTransport.mulAssoc",
+        "PhotonLengthTransport.sumBound",
+        "PhotonLengthTransport.scaledBound",
+        "PhotonLengthTransport.leOfNotGt",
+        "PhotonLengthTransport.noSuccessor",
+        "PhotonLengthTransport.transportBound",
+        "PhotonLengthTransport.triangleBound"
+      ]
+    },
+    "PhotonMetricPiercing": {
+      "inputs": [
+        "PhotonGeometricPolicy",
+        "PhotonIntervalPiercing"
+      ],
+      "sha256": "681548aefbde7be8697b41ecc1bf2bac6bb3846ea4e70890a1c6f2616e2b15e1",
+      "names": [
+        "PhotonGeometricPolicy.metricPathAndPiercing"
+      ]
+    },
+    "PhotonNullBoundary": {
+      "inputs": [
+        "PhotonRecGenPeano",
+        "PhotonCausalReach"
+      ],
+      "sha256": "8dc967b6907fbb91d5710b6b6947154ee51ceabf3b092e878d0dec6aa8d7ae47",
+      "names": [
+        "PhotonNullBoundary.sourceEdge",
+        "PhotonNullBoundary.routedChain",
+        "PhotonNullBoundary.boundary",
+        "PhotonNullBoundary.interior",
+        "PhotonNullBoundary.unbounded"
+      ]
+    },
+    "PhotonPolicyArithmetic": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "cc46ac9b5e41f93557f101e1bed834e95ec93a1fdc0abf070ba72d430177e3d4",
+      "names": [
+        "PhotonPolicyBridge.Arithmetic.addMiddleSwap",
+        "PhotonPolicyBridge.Arithmetic.mulZeroRight",
+        "PhotonPolicyBridge.Arithmetic.mulSuccRight",
+        "PhotonPolicyBridge.Arithmetic.mulComm"
+      ]
+    },
+    "PhotonPolicyBridge": {
+      "inputs": [
+        "PhotonPrefixVM",
+        "PhotonRecGenPolicy",
+        "PhotonPolicyArithmetic"
+      ],
+      "sha256": "7cb0871ef9b540ece0052e7c274d124eb01bbceaee1ee87eefabe38311fb77fd",
+      "names": [
+        "PhotonPolicyBridge.preRadiusStep",
+        "PhotonPolicyBridge.decisionOrdinary",
+        "PhotonPolicyBridge.decisionRestored",
+        "PhotonPolicyBridge.prefixMeaning",
+        "PhotonPolicyBridge.envelopeMatchesRadius",
+        "PhotonPolicyBridge.scoreBudgetMatches",
+        "PhotonPolicyBridge.marginFromCertification",
+        "PhotonPolicyBridge.certifiedPrefixAssumptions",
+        "PhotonPolicyBridge.certifiedFinitePath",
+        "PhotonPolicyBridge.feasibleFinitePath",
+        "PhotonPolicyBridge.greedyRealizesOptimalPath",
+        "PhotonPolicyBridge.greedyPathOfChecks",
+        "PhotonPolicyBridge.everyActualDecision"
+      ]
+    },
+    "PhotonPolicyBridgeExample": {
+      "inputs": [
+        "PhotonPolicyBridge"
+      ],
+      "sha256": "6e817aeeeaf435c30af8873b161cefb1587250ec08db22f9092fcaac73efff12",
+      "names": [
+        "PhotonPolicyBridge.Example.preRadiusTwo",
+        "PhotonPolicyBridge.Example.resetEveryDecision",
+        "PhotonPolicyBridge.Example.decisionRadiusOne",
+        "PhotonPolicyBridge.Example.safeResets",
+        "PhotonPolicyBridge.Example.floorStep",
+        "PhotonPolicyBridge.Example.coupling",
+        "PhotonPolicyBridge.Example.resetCount",
+        "PhotonPolicyBridge.Example.twoDecisionPhase",
+        "PhotonPolicyBridge.Example.twoDecisionsCertifiedAndOptimal"
+      ]
+    },
+    "PhotonPrefixArithmetic": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "b656ef316dbf6e2ad165bc1743342fb56b6e0b915592e5425557f553b26686f0",
+      "names": [
+        "PhotonPrefixVM.Arithmetic.leAntisymm",
+        "PhotonPrefixVM.Arithmetic.notSuccLeSelf",
+        "PhotonPrefixVM.Arithmetic.ltNotLe",
+        "PhotonPrefixVM.Arithmetic.ltToLe",
+        "PhotonPrefixVM.Arithmetic.ltLeTrans",
+        "PhotonPrefixVM.Arithmetic.leLtTrans",
+        "PhotonPrefixVM.Arithmetic.leSuccCases",
+        "PhotonPrefixVM.Arithmetic.ltSuccCases",
+        "PhotonPrefixVM.Arithmetic.addCancelRight",
+        "PhotonPrefixVM.Arithmetic.mulMonoRight",
+        "PhotonPrefixVM.Arithmetic.mulTwo"
+      ]
+    },
+    "PhotonPrefixExamples": {
+      "inputs": [
+        "PhotonPrefixVM"
+      ],
+      "sha256": "261519bf2dd84ee00d78d3eb22b5b80766d8cacf0ff2e107b999f2e6b7bb11d3",
+      "names": [
+        "PhotonPrefixVM.Examples.tieTimeZero",
+        "PhotonPrefixVM.Examples.tieSatisfiesWeakAssumptions",
+        "PhotonPrefixVM.Examples.tieBreaksFirstPrefix",
+        "PhotonPrefixVM.Examples.strictThresholdSharpness",
+        "PhotonPrefixVM.Examples.tieFailsStrictMargin",
+        "PhotonPrefixVM.Examples.positiveEnvelope",
+        "PhotonPrefixVM.Examples.positiveAssumptions",
+        "PhotonPrefixVM.Examples.arbitraryErrorfulResetExample"
+      ]
+    },
+    "PhotonPrefixResetExample": {
+      "inputs": [
+        "PhotonPrefixVM"
+      ],
+      "sha256": "890e28172fef8afe6e0fb34937af8c7e44595e5433d473d4a4586600ece17cb8",
+      "names": [
+        "PhotonPrefixVM.ResetExample.mulOne",
+        "PhotonPrefixVM.ResetExample.modelEnvelope",
+        "PhotonPrefixVM.ResetExample.allAssumptions",
+        "PhotonPrefixVM.ResetExample.arbitraryResetPath",
+        "PhotonPrefixVM.ResetExample.initialErrorOne",
+        "PhotonPrefixVM.ResetExample.restoredErrorOne",
+        "PhotonPrefixVM.ResetExample.ordinaryErrorSuccessor"
+      ]
+    },
+    "PhotonPrefixVM": {
+      "inputs": [
+        "PhotonPrefixArithmetic"
+      ],
+      "sha256": "a7643f1f057e5015b820ba731f7dfaa4467f755d60d2d6bbda841601c7daf0d6",
+      "names": [
+        "PhotonPrefixVM.envelopeZero",
+        "PhotonPrefixVM.envelopeOrdinary",
+        "PhotonPrefixVM.envelopeReset",
+        "PhotonPrefixVM.prefixZero",
+        "PhotonPrefixVM.prefixExtend",
+        "PhotonPrefixVM.prefixRestrict",
+        "PhotonPrefixVM.strictPairwise",
+        "PhotonPrefixVM.strictWinnerAt",
+        "PhotonPrefixVM.selectionMatches",
+        "PhotonPrefixVM.boundedTransition",
+        "PhotonPrefixVM.finiteGreedyPath",
+        "PhotonPrefixVM.terminalGuarantee",
+        "PhotonPrefixVM.everyDecision"
+      ]
+    },
+    "PhotonRecGenGains": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "8602e9520791494c5f928cc02949a809e9767d094008415537e3d962101ab181",
+      "names": [
+        "PhotonRecGenGains.scaleMono",
+        "PhotonRecGenGains.envelopeBound",
+        "PhotonRecGenGains.mulOne",
+        "PhotonRecGenGains.addMul",
+        "PhotonRecGenGains.mulAssoc",
+        "PhotonRecGenGains.fixedPointBound"
+      ]
+    },
+    "PhotonRecGenMargin": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "55820d567044ff2747f9ce09dcdecf1fd8a89bda13eea8a933243d80a2ddfa32",
+      "names": [
+        "PhotonRecGenMargin.cancelRight",
+        "PhotonRecGenMargin.pairwise",
+        "PhotonRecGenMargin.windowWinner",
+        "PhotonRecGenMargin.strictIrrefl",
+        "PhotonRecGenMargin.thresholdTie"
+      ]
+    },
+    "PhotonRecGenPeano": {
+      "inputs": [],
+      "sha256": "4b2848729cdcb7e2d51169c442739abc9b08a49963b57402ce46b9c8de2613de",
+      "names": [
+        "PhotonRecGenPeano.leRefl",
+        "PhotonRecGenPeano.leTrans",
+        "PhotonRecGenPeano.leSucc",
+        "PhotonRecGenPeano.zeroAdd",
+        "PhotonRecGenPeano.succAdd",
+        "PhotonRecGenPeano.addComm",
+        "PhotonRecGenPeano.addAssoc",
+        "PhotonRecGenPeano.addRight",
+        "PhotonRecGenPeano.addMono",
+        "PhotonRecGenPeano.mulMono",
+        "PhotonRecGenPeano.window",
+        "PhotonRecGenPeano.stateBound",
+        "PhotonRecGenPeano.exactRefresh"
+      ]
+    },
+    "PhotonRecGenPolicy": {
+      "inputs": [
+        "PhotonRecGenSchedule",
+        "PhotonRecGenRobust"
+      ],
+      "sha256": "ff55764ea35b05751b0a81c7e27c0840d4702221cccf7b45f6762efa3180a01e",
+      "names": [
+        "PhotonRecGenPolicy.safeIff",
+        "PhotonRecGenPolicy.insideMono",
+        "PhotonRecGenPolicy.downward",
+        "PhotonRecGenPolicy.monotone",
+        "PhotonRecGenPolicy.scheduleLaws",
+        "PhotonRecGenPolicy.feasibleIff",
+        "PhotonRecGenPolicy.robustOptimal",
+        "PhotonRecGenPolicy.prefixCases",
+        "PhotonRecGenPolicy.cheaperWitness",
+        "PhotonRecGenPolicy.identityUpdate",
+        "PhotonRecGenPolicy.threeChecks",
+        "PhotonRecGenPolicy.floorCounterexample"
+      ]
+    },
+    "PhotonRecGenRobust": {
+      "inputs": [
+        "PhotonRecGenPeano",
+        "PhotonRecGenMargin"
+      ],
+      "sha256": "4ded4c77f734120bf82eb02a4a6dd75d310604589d38e0ca908e1311444421d8",
+      "names": [
+        "PhotonRecGenRobust.lowerOrder",
+        "PhotonRecGenRobust.lowerZero",
+        "PhotonRecGenRobust.endpoints",
+        "PhotonRecGenRobust.badPair",
+        "PhotonRecGenRobust.pairIff",
+        "PhotonRecGenRobust.aboveSpec",
+        "PhotonRecGenRobust.checkPairIff",
+        "PhotonRecGenRobust.robustIff",
+        "PhotonRecGenRobust.indexCases",
+        "PhotonRecGenRobust.scan",
+        "PhotonRecGenRobust.rejectWitness",
+        "PhotonRecGenRobust.checkIff"
+      ]
+    },
+    "PhotonRecGenSchedule": {
+      "inputs": [
+        "PhotonRecGenPeano"
+      ],
+      "sha256": "08beae1a8a792e9820819084ee87c4456c2f66b887f2df8018e8525f3bc208e4",
+      "names": [
+        "PhotonRecGenSchedule.noSuccessor",
+        "PhotonRecGenSchedule.strictOfNe",
+        "PhotonRecGenSchedule.greedyFeasible",
+        "PhotonRecGenSchedule.radiusFloor",
+        "PhotonRecGenSchedule.stepDominance",
+        "PhotonRecGenSchedule.prefixDominance",
+        "PhotonRecGenSchedule.greedyOptimal",
+        "PhotonRecGenSchedule.minimumResets"
+      ]
+    },
+    "PhotonRecGenTrace": {
+      "inputs": [
+        "PhotonRecGenRobust"
+      ],
+      "sha256": "fb3755aac4092fbca3895b94f5533bc372b4bc43c4145220686a8ce8597e8923",
+      "names": [
+        "PhotonRecGenTrace.search",
+        "PhotonRecGenTrace.noFailureIff",
+        "PhotonRecGenTrace.cornerAllowed",
+        "PhotonRecGenTrace.pointwiseIff",
+        "PhotonRecGenTrace.traceGapIff",
+        "PhotonRecGenTrace.firstBadIff",
+        "PhotonRecGenTrace.checkTraceIff",
+        "PhotonRecGenTrace.firstRivalIff",
+        "PhotonRecGenTrace.rejectTrace",
+        "PhotonRecGenTrace.diagnoseIff"
+      ]
+    }
+  },
+  "theorems": 180,
+  "empty_reports": 180,
+  "build_order": [
+    "PhotonRecGenPeano",
+    "PhotonCausalMixing",
+    "PhotonCausalReach",
+    "PhotonPolicyArithmetic",
+    "PhotonPrefixArithmetic",
+    "PhotonRecGenGains",
+    "PhotonRecGenMargin",
+    "PhotonRecGenSchedule",
+    "PhotonLengthTransport",
+    "PhotonNullBoundary",
+    "PhotonPrefixVM",
+    "PhotonRecGenRobust",
+    "PhotonPrefixExamples",
+    "PhotonPrefixResetExample",
+    "PhotonRecGenPolicy",
+    "PhotonRecGenTrace",
+    "PhotonIntervalPiercing",
+    "PhotonPolicyBridge",
+    "PhotonGeometricPolicy",
+    "PhotonPolicyBridgeExample",
+    "PhotonMetricPiercing"
+  ]
+}

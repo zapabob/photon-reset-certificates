@@ -1,0 +1,122 @@
+{
+  "boxes": {
+    "clipped_winner_references": 93,
+    "concrete": 14263,
+    "concrete_with_nonwin": 10422,
+    "references": 465,
+    "rejected": 402,
+    "robust": 63
+  },
+  "controls": {
+    "clipped": {
+      "corner": [
+        0,
+        2
+      ],
+      "strict_passes": false
+    },
+    "correlated": {
+      "all_preserve_order": true,
+      "box_passes": false,
+      "shifts": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    "no_floor_step": {
+      "best": [
+        1,
+        0,
+        0
+      ],
+      "greedy": [
+        0,
+        1,
+        1
+      ],
+      "greedy_cost": 2,
+      "minimum_cost": 1,
+      "minimum_count": 1
+    },
+    "tie": {
+      "corner": [
+        2,
+        2
+      ],
+      "strict_passes": false,
+      "weak_passes": true
+    },
+    "weighted_cost": {
+      "best": [
+        1,
+        0
+      ],
+      "greedy": [
+        0,
+        1
+      ],
+      "greedy_cost": 2,
+      "minimum_cost": 1,
+      "minimum_count": 1
+    }
+  },
+  "discrepancies": 0,
+  "plan_sha256": "ce5275568839c0ea2c849d233377e30bef2255b8e28aeedc4e1784c0ca72956d",
+  "program_sha256": "d8cbccfe9bb15b93da3800588951f7700f8c961e9e005e4c47156dfc5b28f51c",
+  "schedules": {
+    "changing_floor_models": 23616,
+    "changing_threshold_models": 27134,
+    "distinct_feasible_prefixes": 311937,
+    "distinct_prefixes": 467640,
+    "equal_count_prefix_visits": 474624,
+    "excluded": 79416,
+    "feasible_full_trajectories": 150379,
+    "feasible_prefix_visits": 754079,
+    "floor_checks": 997632,
+    "full_trajectories": 249408,
+    "legal_models": 31176,
+    "models_by_minimum_resets_0_to_3": [
+      8285,
+      16369,
+      6141,
+      381
+    ],
+    "parameter_tuples": 110592,
+    "prefix_minima": 124704
+  },
+  "traces": {
+    "by_horizon": [
+      {
+        "concrete": 1,
+        "length": 0,
+        "references": 1
+      },
+      {
+        "concrete": 1547,
+        "length": 1,
+        "references": 168
+      },
+      {
+        "concrete": 2393209,
+        "length": 2,
+        "references": 28224
+      }
+    ],
+    "concrete": 2394757,
+    "concrete_with_nonwin": 2236750,
+    "references": 28393,
+    "rejected": 27462,
+    "robust": 931
+  },
+  "verdict": "PASS"
+}

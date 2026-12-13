@@ -1,0 +1,43 @@
+{
+  "results": {
+    "complete_corner": {
+      "Z3": "unsat",
+      "cvc5": "unsat",
+      "expected": "unsat"
+    },
+    "correlated": {
+      "Z3": "unsat",
+      "cvc5": "unsat",
+      "expected": "unsat"
+    },
+    "dominance": {
+      "Z3": "unsat",
+      "cvc5": "unsat",
+      "expected": "unsat"
+    },
+    "floor": {
+      "Z3": "unsat",
+      "cvc5": "unsat",
+      "expected": "unsat"
+    },
+    "missing_floor": {
+      "Z3": "sat",
+      "cvc5": "sat",
+      "expected": "sat"
+    },
+    "sound": {
+      "Z3": "unsat",
+      "cvc5": "unsat",
+      "expected": "unsat"
+    },
+    "tie": {
+      "Z3": "sat",
+      "cvc5": "sat",
+      "expected": "sat"
+    }
+  },
+  "solvers": {
+    "cvc5": "1.5.0",
+    "z3": "4.15.1"
+  }
+}

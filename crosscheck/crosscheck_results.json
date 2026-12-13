@@ -1,0 +1,54 @@
+{
+  "coverage": {
+    "action_words": 249408,
+    "concrete_rows": 14263,
+    "concrete_traces": 2394757,
+    "controls": 5,
+    "legal_models": 31176,
+    "prefix_states": 124704,
+    "reference_rows": 465,
+    "reference_traces": 28393
+  },
+  "discrepancies": 0,
+  "inputs_sha256": {
+    "deterministic_check.py": "d8cbccfe9bb15b93da3800588951f7700f8c961e9e005e4c47156dfc5b28f51c",
+    "deterministic_plan.md": "ce5275568839c0ea2c849d233377e30bef2255b8e28aeedc4e1784c0ca72956d",
+    "deterministic_results.json": "614ea9c1111c4d69a42ee8ae18399fd1f7587641394ecc90306cd6682308573e"
+  },
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "lean_driver_sha256": "7433223d9d89623af86902c483a418f3b9ce9b5fdabb4c555d44fdf3f7296dee",
+  "lean_version": "4.36.0",
+  "modules_sha256": {
+    "PhotonRecGenMargin": "55820d567044ff2747f9ce09dcdecf1fd8a89bda13eea8a933243d80a2ddfa32",
+    "PhotonRecGenPeano": "4b2848729cdcb7e2d51169c442739abc9b08a49963b57402ce46b9c8de2613de",
+    "PhotonRecGenPolicy": "ff55764ea35b05751b0a81c7e27c0840d4702221cccf7b45f6762efa3180a01e",
+    "PhotonRecGenRobust": "4ded4c77f734120bf82eb02a4a6dd75d310604589d38e0ca908e1311444421d8",
+    "PhotonRecGenSchedule": "08beae1a8a792e9820819084ee87c4456c2f66b887f2df8018e8525f3bc208e4",
+    "PhotonRecGenTrace": "fb3755aac4092fbca3895b94f5533bc372b4bc43c4145220686a8ce8597e8923"
+  },
+  "python_runner_sha256": "d0b28d37440a1fb70ed13160986ce121b3f5d8b3c3c53fde789d65e9e49c4eb1",
+  "streams": {
+    "groups": {
+      "B": {
+        "records": 465,
+        "sha256": "a6cb0212a4e5ccaeadbb0ba3ddd2dd8003d3dfb3a727d98514404f515f4fed97"
+      },
+      "C": {
+        "records": 2,
+        "sha256": "0449eeef2c93b580b861e50fb35f875ac7d432cef5c02f6962e7efd0713ddae5"
+      },
+      "S": {
+        "records": 31176,
+        "sha256": "dd14b48afe58503d020f5a425f90eaaa4f91776d4a1b05ad1fd8ce0c460197c2"
+      },
+      "T": {
+        "records": 28393,
+        "sha256": "1152c3192e5c6d8e3b57bd295eff6e35874fc6383429c9fb96d790c040d8a567"
+      }
+    },
+    "lean_sha256": "69f9b5a769abebf7cca75f47cb501d340df1913f6b9dce921d39f829d453b7d4",
+    "oracle_sha256": "69f9b5a769abebf7cca75f47cb501d340df1913f6b9dce921d39f829d453b7d4",
+    "records": 60036
+  },
+  "verdict": "PASS"
+}
