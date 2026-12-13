@@ -1,0 +1,123 @@
+{
+  "coq_theorems": {
+    "Extrema": [
+      "equalParts",
+      "sumRigidity",
+      "constantPrefix",
+      "flatFromEnds",
+      "flatFromLast",
+      "flatFromRatio",
+      "upperEquality",
+      "massZero",
+      "lowerScale",
+      "zeroCoefficient"
+    ],
+    "Rank16": [
+      "shiftBound",
+      "splitMass",
+      "lastLower",
+      "scaleBounds",
+      "rescale",
+      "correctedLarger",
+      "orderedScale",
+      "rank16Gap",
+      "lastIncrement",
+      "positiveCoordinate",
+      "lastBounds",
+      "flatMass",
+      "equalRanks",
+      "oppositeExample"
+    ],
+    "ScaleSharp": [
+      "squareSum",
+      "orderedGap",
+      "squareGap",
+      "baseIdentity",
+      "scaledSquare",
+      "regroup",
+      "correctedIdentity",
+      "bounds",
+      "attained"
+    ]
+  },
+  "coq_version": [
+    "The Coq Proof Assistant, version 8.16.1",
+    "compiled with OCaml 4.13.1"
+  ],
+  "coqchk": "PASS",
+  "global_axioms": [],
+  "lean_theorems": {
+    "Extrema": [
+      "equalParts",
+      "sumRigidity",
+      "constantPrefix",
+      "flatFromEnds",
+      "flatFromLast",
+      "flatFromRatio",
+      "upperEquality",
+      "massZero",
+      "lowerScale",
+      "zeroCoefficient"
+    ],
+    "Rank16": [
+      "shiftBound",
+      "splitMass",
+      "lastLower",
+      "scaleBounds",
+      "mulAssoc",
+      "rescale",
+      "correctedLarger",
+      "orderedScale",
+      "rank16Gap",
+      "lastIncrement",
+      "positiveCoordinate",
+      "lastBounds",
+      "flatMass",
+      "equalRanks",
+      "oppositeExample"
+    ],
+    "ScaleSharp": [
+      "addMul",
+      "mulLeftComm",
+      "gapDistance",
+      "squareSum",
+      "orderedGap",
+      "squareGap",
+      "baseIdentity",
+      "scaledSquare",
+      "regroup",
+      "correctedIdentity",
+      "bounds",
+      "attained"
+    ]
+  },
+  "lean_trust": 0,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "reimported_definitions": {
+    "Extrema": [
+      "Flat"
+    ],
+    "Rank16": [
+      "mass",
+      "Ranked",
+      "LEq",
+      "Eqv",
+      "Less",
+      "coordinate",
+      "uniform",
+      "leftScore",
+      "rightScore"
+    ],
+    "ScaleSharp": [
+      "gap"
+    ]
+  },
+  "sha256": {
+    "Extrema.lean": "afc78c7a7715f43c300f179e8218a1b6b9b9cfcbd920965f46369465092a49db",
+    "Extrema.v": "4ee5756b2ab6743d78bf0dda4cbe0c1b2468d032892392bba6f7075bcd2e106c",
+    "Rank16.lean": "5cd6a59f81e9877ecb8e0fe6f36931b8441a50ef9082935cb9bf544cfb815697",
+    "Rank16.v": "c8ab1c3fc955921e882d7f1119dd6585af5677ebc308931b8a259faff74639a9",
+    "ScaleSharp.lean": "06c15bda69fb6ae1565d47f78e72b85226f0958064e8253728b2e6e11c1a9f8d",
+    "ScaleSharp.v": "fb61087575b062665dce11b3f46604db2897f63d586cad4cb6b9abbac9c059bb"
+  }
+}
