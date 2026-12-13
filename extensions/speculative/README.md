@@ -107,6 +107,23 @@ bound concerns the entire common horizon. It cannot be inferred from one
 shorter emitted prefix. It excludes elapsed time, weighted costs, arbitrary
 block reloads, and uncertified policies.
 
+### Constructing the matching witness
+
+The optional corollary [GreedyPacking.lean](GreedyPacking.lean) and
+[GreedyPacking.v](GreedyPacking.v) constructs both sides of the bound.
+For each failed row assume only that its interval is nonempty.
+At row $t$ keep a cursor equal to one plus the last point bought, or
+zero if none has been bought. A previous point hits the interval exactly
+when the cursor exceeds its left endpoint. If this fails on a required
+row, buy $t$ and move the cursor to $t+1$. The newly witnessed interval
+begins at or after the old cursor, strictly after all earlier witnesses
+end. The number of pairwise disjoint witnesses is thus the number of
+payments. The schedule hits every required interval. Applying
+`PublishedRows.lower` proves minimality against all covering schedules.
+In `PublishedRows.optimum` this supplies both the witness and its
+attaining budget. The fixed row reduction and verifier soundness remain
+separate obligations.
+
 ## Reproduce
 
 Run `python -I -B run.py --report local-check.json` with Python 3.12,
@@ -119,3 +136,8 @@ covers 48 theorems and 36 named definitions or types per kernel.
 The global axiom inventories are empty relative to the respective type
 theories and the explicit hypotheses. Neither the CUDA binaries nor a
 physical time model are part of the proof.
+
+Pass `--with-greedy` to include the optional corollary. The
+[extended receipt](verification-greedy.json) covers 58 theorems and
+40 named definitions or types in each system, **including** the original
+four modules.

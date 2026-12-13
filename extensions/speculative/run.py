@@ -41,13 +41,16 @@ def run(work, *args):
     return p.stdout.strip().splitlines()
 
 
-def check(work, lean, image):
+def check(work, lean, image, with_greedy=False):
+    modules = dict(MODULES)
+    if with_greedy:
+        modules["GreedyPacking"] = ("cursorStep cursorBound cursorHit criterion widen covers packingAt packing minimal realize", "due cursor schedule Earlier")
     version = run(work, lean, "--version")[0]
     need("version 4.36.0," in version, version)
     flags = [lean, "-j1", "-t", "0", "-DwarningAsError=true"]
     hashes, audit, coq = {}, [], []
     total = 0
-    for name, (theorems, defs) in MODULES.items():
+    for name, (theorems, defs) in modules.items():
         ts, ds = theorems.split(), defs.split()
         total += len(ts)
         for ext in ("lean", "v"):
@@ -66,12 +69,12 @@ def check(work, lean, image):
         audit.extend(f"{name}.{x}" for x in ts + ds)
         coq.extend(f"Print Assumptions {name}.{name}.{x}." for x in ts + ds)
         print(name, len(ts), len(ds), flush=True)
-    imports = "".join(f"import {m}\n" for m in MODULES)
+    imports = "".join(f"import {m}\n" for m in modules)
     (work / "Recheck.lean").write_text(imports + "".join(f"#print axioms {x}\n" for x in audit), encoding="utf8")
     need(run(work, *flags, "Recheck.lean") == [f"'{x}' does not depend on any axioms" for x in audit], "Lean reimport")
-    imports = "".join(f"Require {m}.\n" for m in MODULES)
+    imports = "".join(f"Require {m}.\n" for m in modules)
     (work / "Recheck.v").write_text(imports + "\n".join(coq) + "\n", encoding="utf8")
-    names = [*MODULES, "Recheck"]
+    names = [*modules, "Recheck"]
     commands = ["coqc --version"] + ["coqc -q " + m + ".v" for m in names] + ["coqchk -silent -o " + " ".join(names)]
     if image:
         lines = run(
@@ -113,9 +116,10 @@ if __name__ == "__main__":
     cli.add_argument("--coq-image")
     cli.add_argument("--scratch", type=Path)
     cli.add_argument("--report", type=Path)
+    cli.add_argument("--with-greedy", action="store_true", help="Also construct the attaining right-endpoint schedule and its packing")
     args = cli.parse_args()
     with tempfile.TemporaryDirectory(dir=args.scratch) as folder:
-        result = check(Path(folder).resolve(), args.lean, args.coq_image)
+        result = check(Path(folder).resolve(), args.lean, args.coq_image, args.with_greedy)
     if args.report:
         with args.report.open("x", encoding="utf-8", newline="\n") as f:
             json.dump(result, f, indent=2, sort_keys=True)
