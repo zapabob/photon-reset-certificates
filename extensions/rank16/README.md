@@ -201,3 +201,24 @@ all outside the certificate. This gives 823,650 labelled cases
 with multiplicity. Only 1,700 distinct $(q,g,x,y)$ inputs determine
 the signs. These are exhaustive arithmetic checks with no randomness
 or model observations.
+
+![A fixed-denominator comparison of the certificate and the signed gap](figure/rank16_gap.png)
+
+The [figure and reproduction instructions](figure/) show why an
+uncertified pair can still have a positive gap. Of 114,000 pairs outside
+the strict bound, 91,200 retain their lead on this grid.
+
+## Pilot inference
+
+The [statistical supplement](statistics/) studies the nine planned
+comparisons in the [three-arm pilot](https://github.com/zapabob/Strata/tree/e6f2f9078f7abfc9af4f4b499912eafcc5fde631/research/moe-routing/fixed).
+It has its own sources and theorem counts. The example below uses 180
+equally likely outcomes under the complete null. There are no model
+observations in this figure.
+
+![Keeping nine slots gives 6 false rejections in 180 outcomes. Changing the family after a failure gives 15.](statistics/figure/holm180.png)
+
+Report missing timing tests as untested. Use one as the internal
+p-value for each of those positions in the fixed Holm sequence.
+The [Manim source and reproduction instructions](statistics/figure/)
+include an independent check of the counts and the two-family comparison.

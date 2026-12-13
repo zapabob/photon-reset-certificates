@@ -1,0 +1,76 @@
+{
+  "python": "3.12.10",
+  "manim": "0.19.0",
+  "manimpango": "0.6.0",
+  "numpy": "2.5.3",
+  "pycairo": "1.27.0",
+  "pillow": "13.0.0",
+  "font": "Segoe UI",
+  "renderer": "cairo",
+  "pixels": [
+    2400,
+    1450
+  ],
+  "counts": {
+    "atoms": 180,
+    "alpha": "1/20",
+    "marginal_checks": 18,
+    "groups": [
+      {
+        "lo": 0,
+        "hi": 8,
+        "missing": true,
+        "numerator": 3,
+        "fixed_m": 9,
+        "reduced_m": 3,
+        "fixed": false,
+        "reduced": true,
+        "separate": true
+      },
+      {
+        "lo": 9,
+        "hi": 14,
+        "missing": false,
+        "numerator": 1,
+        "fixed_m": 9,
+        "reduced_m": 9,
+        "fixed": true,
+        "reduced": true,
+        "separate": true
+      },
+      {
+        "lo": 15,
+        "hi": 179,
+        "missing": false,
+        "numerator": 180,
+        "fixed_m": 9,
+        "reduced_m": 9,
+        "fixed": false,
+        "reduced": false,
+        "separate": false
+      }
+    ],
+    "rates": {
+      "fixed": {
+        "any_rejection": 6,
+        "fwer": "1/30"
+      },
+      "reduced": {
+        "any_rejection": 15,
+        "fwer": "1/12"
+      },
+      "separate": {
+        "any_rejection": 15,
+        "fwer": "1/12"
+      }
+    }
+  },
+  "figure": "holm180.png",
+  "sha256": "e828986069c926edeca18a74f1370ace5d810327ab621ad13ec8f99bc1c5fb50",
+  "script_sha256": "3805a2d49a104a3af202a5912b746108308dfa3c2b92c9e0470cf8a6c7fc74ed",
+  "sources_sha256": {
+    "Holm180.lean": "31a4df75eaa2c1c6cdafb6e6996d4f441c43aacda375c3d70d5bb6d39c568f45",
+    "Holm180.v": "8309fb88f4afaf91fba1ceb65225e225d7780124f2c230693986a1c463878294",
+    "paired_pilot.py": "e155e0cd153968a1a2c051082904e3ce090ec82b13aa7eea00bb5e4536bf29fe"
+  }
+}

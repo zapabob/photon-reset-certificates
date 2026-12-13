@@ -1,0 +1,29 @@
+{
+  "python": "3.12.10",
+  "manim": "0.19.0",
+  "manimpango": "0.6.0",
+  "numpy": "2.5.3",
+  "pycairo": "1.27.0",
+  "pillow": "13.0.0",
+  "font": "Segoe UI",
+  "renderer": "cairo",
+  "pixels": [
+    2400,
+    1380
+  ],
+  "counts": {
+    "rows": 969,
+    "settings": 425,
+    "sign_inputs": 1700,
+    "per_denominator": 411825,
+    "uncertified": 114000,
+    "certified": 297825,
+    "positive": 91200,
+    "ties": 9690,
+    "reversals": 13110
+  },
+  "figure": "rank16_gap.png",
+  "sha256": "22a696b437898c2e21c8045c7ba387fb30660470ddccf22d170509baf5ecdb3d",
+  "script_sha256": "577350a6783139d26eb47f1d80889ecee3884114419ff4213ca0d91ab45189cc",
+  "audit_domain_sha256": "61d357021b99f08ef1aa52b57e7a448cee70cd681f92f5d8b4d642a2464752cc"
+}

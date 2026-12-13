@@ -1,0 +1,60 @@
+{
+  "coq_version": [
+    "The Coq Proof Assistant, version 8.16.1",
+    "compiled with OCaml 4.13.1"
+  ],
+  "coqchk": "PASS",
+  "global_axioms": [],
+  "lean_trust": 0,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "reimported_definitions": [
+    "bit",
+    "count",
+    "start",
+    "width",
+    "low",
+    "raw",
+    "allBelow",
+    "early",
+    "active",
+    "filled",
+    "tail",
+    "family",
+    "cut",
+    "first",
+    "portion",
+    "splitFirst"
+  ],
+  "sha256": {
+    "Holm180.lean": "31a4df75eaa2c1c6cdafb6e6996d4f441c43aacda375c3d70d5bb6d39c568f45",
+    "Holm180.v": "8309fb88f4afaf91fba1ceb65225e225d7780124f2c230693986a1c463878294"
+  },
+  "theorems_per_system": [
+    "bounded",
+    "subset",
+    "extend",
+    "hit",
+    "each",
+    "support",
+    "dominated",
+    "superUniform",
+    "cardinality",
+    "threshold",
+    "firstIff",
+    "firstMinimum",
+    "changedCount",
+    "fixedCount",
+    "sizeViolation",
+    "twoHits",
+    "oppositeTail",
+    "pairedFloor",
+    "sixThreshold",
+    "portionIff",
+    "splitIff",
+    "qualityCount",
+    "timingCount",
+    "splitCount",
+    "splitViolation",
+    "pairedFloor8000"
+  ]
+}
