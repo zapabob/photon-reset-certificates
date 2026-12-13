@@ -31,18 +31,48 @@ def fileset():
         require(not f.is_symlink() and f.resolve().is_relative_to(ROOT), name)
         require(name not in checked and f.is_file() and sha(f) == digest, name)
         checked.add(name)
-    required = {"proofs/audit.py", "independent/Replay.v", "independent/Length.v",
+    required = {"independent/GreedyPiercing.v", "independent/ResetHole.v",
+                "foundations/coq/RealIntervalCover.v", "foundations/coq/LibraryAudit.v",
+                "foundations/coq/coqc02.log", "foundations/coq/libraryaudit.log",
+                "proofs/audit.py", "independent/Replay.v", "independent/Length.v",
                 "analysis/deterministic_check.py", "evidence/windows/report.json",
                 "strata/public/scores.jsonl", "crosscheck/Crosscheck.lean",
                 "piercing_check/PiercingTest.lean", "recgen_control/replication/paired_raw.csv"}
     require(required <= checked, "missing files")
-    stored = json.loads((ROOT / "evidence/windows/report.json").read_bytes())
-    require(stored["theorems"] == stored["empty_reports"] == 180, "proof inventory")
-    require(len(stored["modules"]) == 21, "module count")
-    for name, meta in stored["modules"].items():
-        f = ROOT / "proofs" / (name + ".lean")
-        require(f.relative_to(ROOT).as_posix() in checked and sha(f) == meta["sha256"], name)
-    print(f"PASS {len(checked)} archived digests and 21 source identities", flush=True)
+    # Disjoint source trees are built separately. No geometric imports are
+    # allowed on any path from the discrete scheduling result.
+    for code, logs, count, size in [("proofs", "windows", 180, 21),
+                                    ("foundations/lean", "topology-lean", 28, 4)]:
+        record = "evidence/" + logs + "/report.json"
+        require(record in checked, record)
+        stored = json.loads((ROOT / record).read_bytes())
+        require(stored["theorems"] == stored["empty_reports"] == count, "proof count")
+        modules = stored["modules"]
+        require(len(modules) == size and set(modules) ==
+                {f.stem for f in (ROOT / code).glob("*.lean")}, "module inventory")
+        graph = {}
+        for name, meta in modules.items():
+            f = ROOT / code / (name + ".lean")
+            require(f.relative_to(ROOT).as_posix() in checked and sha(f) == meta["sha256"], name)
+            imports = re.findall(r"^import +([^\s]+)", f.read_text("utf-8"), re.M)
+            require(imports == meta["inputs"] and set(imports) <= set(modules), name)
+            graph[name] = set(imports)
+        if code == "proofs":
+            cone = {"PhotonIntervalPiercing"}
+            while True:
+                prev = cone.copy()
+                cone |= set().union(*(graph[n] for n in prev))
+                if cone == prev:
+                    break
+            require(cone == {"PhotonIntervalPiercing", "PhotonRecGenPolicy",
+                             "PhotonRecGenSchedule", "PhotonRecGenTrace", "PhotonRecGenRobust",
+                             "PhotonRecGenMargin", "PhotonRecGenPeano"}, "unexpected piercing import")
+        else:
+            require(graph == {"CutCompletion": {"OrderIntervalCover"},
+                              "CompletenessStrength": {"OrderIntervalCover"},
+                              "CutRespect": {"OrderIntervalCover", "CutCompletion"},
+                              "OrderIntervalCover": set()}, "unexpected topology import")
+    print(f"PASS {len(checked)} archived digests and disjoint Lean graphs (21 + 4)", flush=True)
 
 
 def run(*args, cwd=ROOT):
@@ -55,7 +85,8 @@ def python(path, *args):
 
 
 def coq(tmp):
-    for stem, count in [("Replay", 26), ("Length", 15), ("GreedyPiercing", 17)]:
+    for stem, count in [("Replay", 26), ("Length", 15), ("GreedyPiercing", 17),
+                        ("ResetHole", 6)]:
         src = ROOT / "independent" / (stem + ".v")
         shutil.copyfile(src, tmp / src.name)
         out = subprocess.run(["coqc", "-q", src.name], cwd=tmp, check=True,
@@ -65,6 +96,28 @@ def coq(tmp):
                 f"unexpected dependencies in {src.name}")
         run("coqchk", "-silent", stem, cwd=tmp)
         print(f"PASS {stem} ({count} closed reports)", flush=True)
+
+
+    # Real analysis lives in its own source tree and has different dependencies.
+    top = tmp / "topology"
+    top.mkdir()
+    for stem in ("RealIntervalCover", "LibraryAudit"):
+        src = ROOT / "foundations/coq" / (stem + ".v")
+        shutil.copyfile(src, top / src.name)
+        out = subprocess.run(["coqc", "-q", src.name], cwd=top, check=True,
+                             capture_output=True, text=True)
+        # Compare each assumption report, allowing layout differences only.
+        saved = src.with_name("coqc02.log" if stem == "RealIntervalCover" else "libraryaudit.log")
+        def reports(s):
+            return [" ".join(t.split()) for t in s.split("Axioms:")[1:]]
+        got = reports(out.stdout)
+        require(len(got) >= 6 and got == reports(saved.read_text(encoding="utf-8")),
+                f"changed assumptions: {stem}")
+        require("Axioms:" not in out.stderr, f"unexpected diagnostics: {stem}")
+        if stem == "RealIntervalCover":
+            require(len(got) == 6 and "classic :" in got[-1], "real analysis dependencies")
+            run("coqchk", "-silent", stem, cwd=top)
+        print(f"PASS {stem} (standard real assumptions retained)", flush=True)
 
 
 def main():
@@ -87,6 +140,12 @@ def main():
             b = json.loads((ROOT / "evidence/windows/report.json").read_bytes())
             for key in ("theorems", "empty_reports", "modules"):
                 require(a[key] == b[key], f"audit mismatch for {key}")
+            python("proofs/audit.py", tmp / "top", "--lean", args.lean,
+                   "--sources", ROOT / "foundations/lean")
+            fresh = json.loads((tmp / "top/report.json").read_bytes())
+            saved = json.loads((ROOT / "evidence/topology-lean/report.json").read_bytes())
+            for key in ("theorems", "empty_reports", "modules"):
+                require(fresh[key] == saved[key], f"topology audit mismatch for {key}")
             python("crosscheck/run_crosscheck.py", "--proofs", ROOT / "proofs",
                    "--analysis", ROOT / "analysis", "--lean", args.lean)
             python("piercing_check/run_piercing.py", "--proofs", ROOT / "proofs",

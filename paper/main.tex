@@ -56,12 +56,11 @@ monotone updates, safe resets and a lower bound on incoming radii,
 resetting immediately before the first uncertified decision minimizes
 the number of resets on every prefix. At equal counts it minimizes the
 next incoming radius. Any cheaper policy admits an explicit adverse score
-table. We derive an interval piercing formulation and a three-step
+table. We derive an integer interval piercing formulation and a three-step
 counterexample without the lower bound. We give a Riemannian sufficient
 condition for the error estimates, separate its analytic assumptions
 from the verified integer reasoning, and report Lean and Coq proofs
-alongside exhaustive checks on 31,176 scheduling instances. The guarantee for a concrete decoder requires independently
-justified state and score bounds. It gives no distributional guarantee
+alongside exhaustive checks on 31,176 scheduling instances. Applying this to a decoder requires justified state and score bounds. It gives no distributional guarantee
 for sampling and does not minimize latency in general.
 \end{abstract}
 
@@ -86,7 +85,7 @@ Computing reference scores online may itself consume the savings.
 The main result is a prefix-by-prefix comparison with every feasible
 schedule, including one chosen with knowledge of the entire trace.
 We connect interval piercing to a test that uses only the current row
-and incoming radius. The proof makes the residual bound explicit.
+and incoming radius. Its residual bound is explicit.
 Failure has two meanings. A rejected
 score box contains a constructive witness. An uncertified execution can still emit the reference tokens.
 
@@ -121,7 +120,7 @@ We use the affine example
 \end{equation}
 where all quantities are nonnegative. A policy can be described by a
 Boolean function of $t$ and $r_t$. Every fixed action sequence is included.
-The data $u,v,n,G,L,\delta,\eta$ are common to all compared policies.
+All policies start with the same $r_0$ and share $u,v,n,G,L,\delta,\eta$.
 
 \paragraph{What a decoder must provide.}
 Initially $e_0\le R_0$. Under $\pre_t$ both choices belong to $C_t$ and the
@@ -257,6 +256,158 @@ policy proof uses integer gains and does not presume a verified
 floating-point conversion or a measured encoder gain.
 
 \blankpagebreak
+\section{Minimum restoration count on every prefix}\label{sec:min}
+Say that a policy is feasible for $N$ when $\pass_t(R_t)$ holds for
+each $t<N$. All actions are available before a decision and a restoration
+costs one unit. Consider a greedy restoration policy $g$ that keeps its
+incoming state whenever it passes and restores otherwise. This choice
+of \emph{when to restore} is distinct from the greedy choice of a token.
+
+\begin{theorem}[Prefix dominance]\label{th:greedy}
+Suppose each $\pass_t$ is downward closed, each $U_t$ is monotone, and
+\begin{equation}\label{eq:floor}
+ \eta_0\le r_0,\qquad
+ \pass_t(\eta_t),\qquad \eta_{t+1}\le U_t(\eta_t)
+ \quad (0\le t<N).
+\end{equation}
+Then $g$ is feasible. For every feasible policy $p$, at every $n\le N$,
+\begin{equation}\label{eq:opt}
+ c_n^g\le c_n^p,\qquad
+ c_n^g=c_n^p\ \Longrightarrow\ r_n^g\le r_n^p .
+\end{equation}
+\end{theorem}
+\begin{proof}
+For every policy, even an infeasible one, $\eta_t\le r_t$ by induction.
+Indeed $\eta_t\le R_t$ regardless of the action, and
+$\eta_{t+1}\le U_t(\eta_t)\le U_t(R_t)$. The policy $g$ is feasible
+because it either keeps a passing radius or chooses $\eta_t$.
+
+Both relations in~\eqref{eq:opt} start at equality. Suppose they hold
+at $t$. If both keep, the counts stay unchanged and monotonicity preserves
+the radius comparison when the counts agree. If both restore, the counts
+increase equally and the new radii coincide. If only $p$ restores, $g$ has
+strictly fewer resets after the decision.
+
+It remains to consider the case in which only $g$ restores.
+Equal prior counts would give $r_t^g\le r_t^p$, so feasibility of the
+kept alternative and downward closure would force $g$ to keep, a
+contradiction. Thus $g$ had at least one reset to spare. Its new count
+is at most the alternative's, and $\eta_t\le r_t^p$ gives
+$U_t(\eta_t)\le U_t(r_t^p)$. This proves the simultaneous invariant.
+\end{proof}
+
+\begin{corollary}[A witness against every cheaper policy]\label{cor:witness}
+Under the hypotheses of Theorem~\ref{th:greedy}, for the score
+test~\eqref{eq:pass}, every policy with $c_N^p<c_N^g$ admits a tie
+or reversal in one of its allowed score boxes.
+\end{corollary}
+\begin{proof}
+Scan the chosen radii of $p$. If every test passed,
+Theorem~\ref{th:greedy} would contradict the count inequality.
+At a failure the corner of Theorem~\ref{th:box} is a witness.
+\end{proof}
+The reference scores and gains are fixed across policies. If a different
+policy changes those data, the comparison no longer applies. A cheaper
+policy might still work for a particular correlated implementation.
+
+\blankpagebreak
+\section{Which intervals must a policy hit?}\label{sec:pierce}
+Denote by $\rho_{s,t}$ the scoring radius at $t$ if the last reset through $t$ was at
+$s\le t$. Then $\rho_{s,t}=U_{t-1}\circ\cdots\circ U_s(\eta_s)$, with
+empty composition equal to the identity. Write $\rho_{-1,t}$ for the
+no-reset run starting at $r_0$. The floor condition and monotonicity
+give
+\[
+ \rho_{-1,t}\ge\rho_{0,t}\ge\cdots\ge\rho_{t,t}.
+\]
+Indeed, for consecutive reset times propagate
+$U_s(\eta_s)\ge\eta_{s+1}$ through the common suffix. The initial
+comparison propagates $r_0\ge\eta_0$.
+
+\begin{theorem}[Interval representation]\label{th:pierce}
+Under~\eqref{eq:floor} and the hypotheses of Theorem~\ref{th:greedy},
+use the closed integer interval
+$[\ell_t,t]$ for every $t<N$ where $\pass_t(\rho_{-1,t})$ fails, with
+$\ell_t=\min\{s\in[0,t]:\pass_t(\rho_{s,t})\}$.
+A policy is feasible exactly when its reset times hit every interval.
+Greedy takes the right endpoint of each as yet unhit interval in time order.
+\end{theorem}
+\begin{proof}
+Reset safety makes the set nonempty. By downward closure its members
+form a suffix. If the no-reset radius passes at $t$, every schedule passes there.
+Otherwise some reset is required and the last one through $t$ must lie
+in the suffix. Any hit suffices since a still later reset through $t$
+also belongs to the suffix. Before acting, the incoming radius passes
+exactly when no interval was required or a hit at $\ell_t\le s<t$ exists.
+A reset at $t$ may supply the first hit.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\linewidth]{piercing.png}
+\caption{For $r_0=4$, $U_t(R)=R+1$, $\eta_t=1$ and safe thresholds
+$(4,2,3,2,2)$, times $1$ and $3$ hit all four intervals.
+The disjoint intervals $[0,1]$ and $[2,3]$ force at least two hits.}
+\label{fig:hit}
+\end{figure}
+
+\paragraph{A lower bound visible in the trace.}
+The triggering intervals are pairwise disjoint. Each new one ends later
+and excludes the preceding selected endpoint, so it starts strictly after
+that endpoint. Every feasible policy therefore spends at least one reset
+per triggering interval. This gives a second count proof, while
+Theorem~\ref{th:greedy} also proves radius dominance. One can carry the
+radius forward and scan the current row without constructing intervals.
+
+\blankpagebreak
+\section{How the hypotheses can fail}\label{sec:limits}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.97\linewidth]{reset_floor.png}
+\caption{A three-step counterexample. Each arrow runs from the incoming
+radius to the radius used for scoring. All updates are identities. A reset
+at time zero can achieve a smaller radius than the reset available at time
+one. The two schedules certify the same reference choices.}
+\label{fig:floor}
+\end{figure}
+
+\paragraph{A reset can become less effective.}
+In Figure~\ref{fig:floor}, take one rival with score zero, $G_t=1$ and
+winner scores $7,5,1$. The largest safe integer radii are $3,2,0$.
+All resets are safe. Only the transition from time zero to one violates
+the floor condition. The greedy policy waits, then restores twice.
+The early policy restores once and keeps the resulting radius of zero.
+Since a no-reset schedule fails at time one, the optimum is exactly one.
+Thus safety of every reset alone does not imply
+Theorem~\ref{th:greedy}. The example disproves the general guarantee
+without that hypothesis. It does not make the hypothesis necessary on
+every individual input.
+
+\paragraph{A missing reset time and a lost baseline.}
+In integer half-units take safe radii at most $2$, restored radii
+$(0,0,1,0)$ and updates $U_0=U_1=\mathrm{id}$, $U_2(R)=3R$.
+Only $\eta_2\le U_1(\eta_1)$ fails. At decision three the possible
+last resets give radii $(0,0,3,0)$. For $r_0=1$ the no-reset run
+fails there, yet taking the interval hull of $\{0,1,3\}$ admits the
+unsafe reset at two. For $r_0=0$ the baseline passes everywhere,
+yet resetting only at two makes the last test fail. Coq's
+\id{exact\_latest} checks all 16 schedules for both initial radii.
+
+\paragraph{Minimum count need not minimize replay time.}
+Take $r_0=1$, identity updates, zero restored radii and safe thresholds
+$1,0$. Give the two resets prices $1,2$. The greedy policy pays two at
+time one. Resetting at time zero costs one and also certifies both
+decisions. Both schedules minimize the number of resets.
+A system that replays a growing history needs a separate cost model.
+
+\paragraph{What if a reset is unsafe?}
+Under the floor inequality, every policy has $R_t\ge\eta_t$.
+If even $\eta_t$ fails, downward closure precludes every passing
+choice at that time. A useful implementation reports this failure rather
+than repeating an ineffective reset. This implication follows from the
+floor invariant. The optimality theorem assumes it never arises.
+
+\blankpagebreak
 \section{From squared speeds to integer error bounds}\label{sec:metric}
 A bound on a differential compares tangent vectors. Our decision rule
 needs a bound on a distance in whole ticks. This section gives an
@@ -309,13 +460,135 @@ performs these substitutions on the relevant common histories.
 Membership, calibration, selection and restoration remain obligations.
 
 \blankpagebreak
+\section{Two different questions about intervals}\label{sec:cover}
+The scheduling argument is independent of real topology.
+For a set $T$ of reset times and the decisions $F$ that fail without a
+reset, Theorem~\ref{th:pierce} tests
+\[
+  \forall t\in F\quad\exists s\in T\quad \ell_t\le s\le t .
+\]
+The point $1$ alone hits both $[0,1]$ and $[1,2]$.
+The optional geometric interpretation instead uses a finite list of
+sets to cover \emph{every} parameter of a curve.
+
+\begin{lemma}[Finite subcover]\label{th:cover}
+Let $a\le b$ in a dense order with the comparison and supremum
+properties in Section~\ref{sec:logic}. For a family $(U_i)_{i\in I}$,
+assume that for each $x\in[a,b]$ some $i,l,r$ satisfy
+\[
+ l<x<r,\qquad [a,b]\cap(l,r)\subseteq U_i .
+\]
+Then $\exists J\in\operatorname{List}(I)\ \forall x\in[a,b]\
+\exists i\in J,\ x\in U_i$. In particular this applies to every open
+cover of a closed real interval, including $a=b$.
+\end{lemma}
+\begin{proof}
+Let $S$ consist of the $x\in[a,b]$ for which $[a,x]$ has a finite
+subcover. A set through $a$ puts $a$ in $S$, and $b$ bounds $S$.
+For $c=\sup S\in[a,b]$ obtain $i,l,r$ as above. There is an $x\in S$
+with $l<x$. Append $i$ to its witness list. This reaches any $z\in[a,b]$
+with $z<r$, since every point after $x$ through $z$ lies in $(l,r)$.
+Choose $c<d<r$. If $b\le d$, the list reaches $b$. If $d<b$, it reaches
+$d$, contradicting the upper bound $c$.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\caption{What the indices mean. Each row has its own input contract.}
+\label{tab:meaning}
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}p{.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Object & Input and conclusion & Proof interface and scope\\
+\midrule
+Reset times & Floor, safety and monotonicity. A schedule hits each required integer interval iff feasible.
+& Lean \id{Pierces} and \id{feasibleIffPierces}. Unit cost enters the optimum.\\
+Real interval & Open family indexed by $I$, covering $[a,b]$. Some finite list of those indices suffices.
+& Coq \id{RealCover.finite\_subcover}. Existence in Prop, with no minimality or extraction claim.\\
+One curve & Relative continuity and an open cover of its image. Cover all parameters using one list.
+& Lean \id{curveFiniteSubcover} applies the order lemma to inverse images. The list can depend on the curve.\\
+Distance ticks & Integer arrays at all precisions, satisfying \eqref{eq:quad}--\eqref{eq:lower}. Then $J\le EL$.
+& Lean \id{MetricSamples}. The endpoint interpretation requires Lemma~\ref{th:real} or other evidence.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Lean input \id{NeighborhoodCover} asks only for local containment.
+Individual $U_i$ need not be open everywhere. Open charts satisfy it after pullback by a
+continuous curve. No partition of unity is used.
+\blankpagebreak
+\section{What completeness assumes}\label{sec:logic}
+We separate a construction of ordered cuts from an application to a
+specific real library. Neither is imported by the discrete policy proof.
+
+\paragraph{Order interface.}
+Lean's \id{OrderData} uses a reflexive transitive $\le$, an irreflexive
+$<$ implying $\le$, mixed transitivity, density and the split
+$x\le y$ or $y<x$. It does not require equality from mutual comparison.
+For every inhabited, bounded predicate $S$, \id{Complete} supplies $c$
+such that
+\[
+ (\forall x,\ S(x)\Rightarrow x\le c)
+ \quad\text{and}\quad
+ (\forall l<c,\ \exists x,\ S(x)\land l<x).
+\]
+The second clause implies leastness by the split. The passage back
+from leastness uses an explicit excluded-middle hypothesis in
+\id{completeOfLeastUpperBounds}. The interval proof actually needs
+this positive approximation only for the reachable endpoints $S$.
+
+\paragraph{How much logic is hidden in the input?}
+Fix $a<b$. For any proposition $P$ use the bounded predicate
+$S(x)\equiv(x\le a)\lor(P\land x\le b)$.
+If its supremum $c$ satisfies $c\le a$, then $P$ would put $b$ below
+$a$, so $\neg P$. If $a<c$, positive approximation gives a member
+strictly above $a$, proving $P$. Lean's \id{excludedMiddleOfComplete}
+proves this implication. It uses no density step. It concerns the
+all-predicate hypothesis, not the logical strength of the finite
+subcover conclusion alone.
+
+\paragraph{An ordered completion.}
+Supply a nonempty dense strict linear order $Q$ without endpoints,
+such as the rationals. A cut is an inhabited, proper, downward closed
+predicate with no greatest member. Use inclusion for $\le$ and a
+witness in the larger cut outside the smaller for $<$. A strict pair
+admits an intermediate principal cut by roundedness and density.
+For an inhabited family bounded above, its union is a cut, proper by
+the bound. Any witness strictly separating a lower cut from the union
+already lies in a member. This proves positive approximation.
+\id{orderComplete} and \id{finiteCoverOfCuts} take
+$\forall P:\mathrm{Prop},\,P\lor\neg P$ explicitly for comparison.
+The 28 results in this separate Lean audit have empty global axiom
+reports. The explicit hypotheses remain in their types.
+
+\paragraph{Representatives.}
+Write $A\sim B$ for mutual inclusion. Lean checks equivalence,
+pointwise membership agreement and congruence of inclusion and strict
+order. By \id{unionCutCongr}, unions agree up to $\sim$ when each
+member of either family has an equivalent partner in the other.
+Principal cuts are equivalent exactly for equal base points.
+This uses no quotient. No field operations on cuts or identification
+with Coq's reals are claimed.
+
+\paragraph{A concrete real interval.}
+Coq 8.16.1 uses binary signed integers and rational pairs with positive
+denominators. Its classical real implementation uses Boolean rational
+cuts and Cauchy representatives. We use its supremum theorem and
+derive the subcover result, including \id{open\_interval\_subcover}.
+Of the six audited declarations, \id{finite\_subcover\_nn} gives double
+negation using \tc{functional\_extensionality\_dep},
+\tc{sig\_forall\_dec} and \tc{sig\_not\_dec}. The two positive subcover
+results also use \tc{classic}. The source fingerprints, statements
+and individual assumption reports are in \tc{foundations/coq}.
+\blankpagebreak
 \section{A Riemannian realization of the certificate}\label{sec:real}
-This section is a paper proof. We use the complete ordered real field,
+This paper proof uses the complete ordered real field,
 the Archimedean property, the chain rule, Riemann integration of piecewise
 continuous functions and the usual definition of Riemannian length
 and distance~\cite{lee}. We assume a supplied family of near-minimizing
 curves or countable choice of such curves. These analytic facts are
-outside the arithmetic kernel audit.
+outside the arithmetic kernel audit. For one curve the differential
+bound already gives the length bound by integration. No subcover
+is needed for that step. Near minimizers connect lengths to distance.
 
 \begin{lemma}[Sufficient geometric data]\label{th:real}
 Let $E,L\in\N$ and $f:(M,g)\to(P,h)$ be $C^1$ with
@@ -362,146 +635,57 @@ Branch changes, masks and token selection need separate treatment.
 No Riemannian metric or differential bound is inferred from stored weights.
 
 \blankpagebreak
-\section{Minimum restoration count on every prefix}\label{sec:min}
-Say that a policy is feasible for $N$ when $\pass_t(R_t)$ holds for
-each $t<N$. All actions are available before a decision and a restoration
-costs one unit. Consider a greedy restoration policy $g$ that keeps its
-incoming state whenever it passes and restores otherwise. This choice
-of \emph{when to restore} is distinct from the greedy choice of a token.
+\section{When can the same gain be reused?}\label{sec:uniform}
+Lemma~\ref{th:real} assumes a common bound. Its proof needs only one
+such bound along the chosen curves for a fixed endpoint pair and map.
+The partitions and tags may depend on $m$. A finite subcover of the
+parameter interval of each $\gamma_m$ yields, from local bounds, at
+most $\forall m\,\exists L_m$. For the certificate we need
+$\exists L\,\forall m$ before comparing the two sums. When a policy
+compares different state pairs it must justify the advertised gain on
+all relevant pairs as well.
 
-\begin{theorem}[Prefix dominance]\label{th:greedy}
-Suppose each $\pass_t$ is downward closed, each $U_t$ is monotone, and
-\begin{equation}\label{eq:floor}
- \eta_0\le r_0,\qquad
- \pass_t(\eta_t),\qquad \eta_{t+1}\le U_t(\eta_t)
- \quad (0\le t<N).
-\end{equation}
-Then $g$ is feasible. For every feasible policy $p$, at every $n\le N$,
-\begin{equation}\label{eq:opt}
- c_n^g\le c_n^p,\qquad
- c_n^g=c_n^p\ \Longrightarrow\ r_n^g\le r_n^p .
-\end{equation}
-\end{theorem}
+\paragraph{Sufficient conditions.}
+If every image lies in one compact subset of the source domain and
+$f$ is $C^1$, the continuous function $z\mapsto\|df_z\|_{g\to h}$
+has a finite maximum there. For fixed endpoints on a complete connected
+finite-dimensional Riemannian source, the curves of
+Lemma~\ref{th:real} stay in the closed ball of radius $d+1/4$ about
+$x$. Hopf--Rinow gives compactness~\cite{lee} when the source itself
+is the domain in question. A bound can also hold without a common
+compact set. The identity on the Euclidean line has gain one on all
+translated unit segments. For $f(z)=z^2$ on those same segments
+$[n,n+1]$, the maximum gain $2(n+1)$ diverges.
+
+\begin{lemma}[Failure even at fixed endpoints]\label{th:puncture}
+On $M=\mathbb R^2\setminus\{0\}$ take the Euclidean source metric $g$
+and target metric $h=\|z\|^{-2}g$. Let $f$ be the identity. For
+$x=(-1,0)$ and $y=(1,0)$ any sequence of piecewise $C^1$ curves
+joining $x$ to $y$ with lengths tending to $d_g(x,y)$ has unbounded
+image lengths. No common finite gain bounds even their speeds
+$w_m\le L v_m$ almost everywhere for all $m$.
+\end{lemma}
 \begin{proof}
-For every policy, even an infeasible one, $\eta_t\le r_t$ by induction.
-Indeed $\eta_t\le R_t$ regardless of the action, and
-$\eta_{t+1}\le U_t(\eta_t)\le U_t(R_t)$. The policy $g$ is feasible
-because it either keeps a passing radius or chooses $\eta_t$.
-
-Both relations in~\eqref{eq:opt} start at equality. Suppose they hold
-at $t$. If both keep, the counts stay unchanged and monotonicity preserves
-the radius comparison when the counts agree. If both restore, the counts
-increase equally and the new radii coincide. If only $p$ restores, $g$ has
-strictly fewer resets after the decision.
-
-It remains to consider the case in which only $g$ restores.
-Equal prior counts would give $r_t^g\le r_t^p$, so feasibility of the
-kept alternative and downward closure would force $g$ to keep, a
-contradiction. Thus $g$ had at least one reset to spare. Its new count
-is at most the alternative's, and $\eta_t\le r_t^p$ gives
-$U_t(\eta_t)\le U_t(r_t^p)$. This proves the simultaneous invariant.
-\end{proof}
-
-\begin{corollary}[A witness against every cheaper policy]\label{cor:witness}
-For the score test~\eqref{eq:pass}, every policy with $c_N^p<c_N^g$
-admits a time and an allowed score table with a tie or reversal.
-\end{corollary}
-\begin{proof}
-Scan the chosen radii of $p$. If every test passed,
-Theorem~\ref{th:greedy} would contradict the count inequality.
-At a failure the corner of Theorem~\ref{th:box} is a witness.
-\end{proof}
-The reference scores and gains are fixed across policies. If a different
-policy changes those data, the comparison no longer applies. A cheaper
-policy might still work for a particular correlated implementation.
-
-\blankpagebreak
-\section{Which intervals must a policy hit?}\label{sec:pierce}
-Denote by $\rho_{s,t}$ the radius at $t$ if the last reset was at
-$s\le t$. Then $\rho_{s,t}=U_{t-1}\circ\cdots\circ U_s(\eta_s)$, with
-empty composition equal to the identity. Write $\rho_{-1,t}$ for the
-no-reset run starting at $r_0$. The floor condition and monotonicity
-give
+The Euclidean chord gives a lower bound of two. Broken lines through
+$(0,1/(2m))$ have source length $2\sqrt{1+1/(4m^2)}\le 2+1/(4m)$
+for $m\ge1$, so the infimum is two. Each curve in any such sequence
+crosses the vertical axis at $(0,s_m)$. Its source length is at least
+$2\sqrt{1+s_m^2}$, hence $s_m\to0$. Its minimum radius $r_m$ exists
+and $0<r_m\le |s_m|$. Set $r(t)=\|\gamma_m(t)\|$. Since
+$|(\log r)'|\le\|\dot\gamma_m\|/r=w_m$, integrating on each side
+of a minimum gives
 \[
- \rho_{-1,t}\ge\rho_{0,t}\ge\cdots\ge\rho_{t,t}.
+  \operatorname{len}_h(f\circ\gamma_m)\ \ge\ 2\log(1/r_m)
+  \ \longrightarrow\ \infty .
 \]
-Indeed, for consecutive reset times propagate
-$U_s(\eta_s)\ge\eta_{s+1}$ through the common suffix. The initial
-comparison propagates $r_0\ge\eta_0$.
-
-\begin{theorem}[Interval representation]\label{th:pierce}
-Under~\eqref{eq:floor} and the hypotheses of Theorem~\ref{th:greedy},
-use the closed integer interval
-$[\ell_t,t]$ for every $t<N$ where $\pass_t(\rho_{-1,t})$ fails, with
-$\ell_t=\min\{s\in[0,t]:\pass_t(\rho_{s,t})\}$.
-A policy is feasible exactly when its reset times hit every interval.
-Greedy takes the right endpoint of each as yet unhit interval in time order.
-\end{theorem}
-\begin{proof}
-Reset safety makes the set nonempty. By downward closure its members
-form a suffix. If the no-reset radius passes, every schedule passes.
-Otherwise some reset is required and the last one through $t$ must lie
-in the suffix. Any hit suffices since a still later reset through $t$
-also belongs to the suffix. Before acting, the incoming radius passes
-exactly when no interval was required or a hit at $\ell_t\le s<t$ exists.
-A reset at $t$ may supply the first hit.
+A common speed bound would bound these lengths by $L$ times bounded
+source lengths. This argument also covers corners and stationary pieces.
 \end{proof}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.96\linewidth]{piercing.png}
-\caption{For $r_0=4$, $U_t(R)=R+1$, $\eta_t=1$ and safe thresholds
-$(4,2,3,2,2)$, times $1$ and $3$ hit all four intervals.
-The disjoint intervals $[0,1]$ and $[2,3]$ force at least two hits.}
-\label{fig:hit}
-\end{figure}
-
-\paragraph{A lower bound visible in the trace.}
-The triggering intervals are pairwise disjoint. Each new one ends later
-and excludes the preceding selected endpoint, so it starts strictly after
-that endpoint. Every feasible policy therefore spends at least one reset
-per triggering interval. This gives a second count proof, while
-Theorem~\ref{th:greedy} also proves radius dominance. One can carry the
-radius forward and scan the current row without constructing intervals.
-
-\blankpagebreak
-\section{How the hypotheses can fail}\label{sec:limits}
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.97\linewidth]{reset_floor.png}
-\caption{A three-step counterexample. Each arrow runs from the incoming
-radius to the radius used for scoring. All updates are identities. A reset
-at time zero can achieve a smaller radius than the reset available at time
-one. The two schedules certify the same reference choices.}
-\label{fig:floor}
-\end{figure}
-
-\paragraph{A reset can become less effective.}
-In Figure~\ref{fig:floor}, take one rival with score zero, $G_t=1$ and
-winner scores $7,5,1$. The largest safe integer radii are $3,2,0$.
-All resets are safe. Only the transition from time zero to one violates
-the floor condition. The greedy policy waits, then restores twice.
-The early policy restores once and keeps the resulting radius of zero.
-Since a no-reset schedule fails at time one, the optimum is exactly one.
-Thus safety of every reset alone does not imply
-Theorem~\ref{th:greedy}. The example disproves the general guarantee
-without that hypothesis. It does not make the hypothesis necessary on
-every individual input.
-
-\paragraph{Minimum count need not minimize replay time.}
-Take $r_0=1$, identity updates, zero restored radii and safe thresholds
-$1,0$. Give the two resets prices $1,2$. The greedy policy pays two at
-time one. Resetting at time zero costs one and also certifies both
-decisions. Both schedules minimize the number of resets.
-A system that replays a growing history needs a separate cost model.
-
-\paragraph{What if a reset is unsafe?}
-Under the floor inequality, every policy has $R_t\ge\eta_t$.
-If even $\eta_t$ fails, downward closure precludes every passing
-choice at that time. A useful implementation reports this failure rather
-than repeating an ineffective reset. This implication follows from the
-floor invariant. The optimality theorem assumes it never arises.
-
+The target \emph{distance} stays finite, as the unit semicircle shows.
+The obstruction concerns this path argument. It does not disprove an
+endpoint inequality for that one pair. This section is an analytic
+argument outside the kernel checks. It uses no curvature equation.
 \blankpagebreak
 \section{Machine-checked scope and trusted assumptions}\label{sec:formal}
 The Lean development starts from the inductive natural numbers, zero,
@@ -532,7 +716,7 @@ Restoration & \id{greedyOptimal} proves count and radius dominance for an
 abstract test. \id{robustOptimal} specializes the test to scores.\\
 Lower bound & \id{cheaperWitness} and \id{floorCounterexample} check
 Corollary~\ref{cor:witness} and Figure~\ref{fig:floor}.\\
-Composition & \id{metricPathAndPiercing} derives path preservation and prefix dominance against every hitting policy.\\
+Composition & \id{metricPathAndPiercing} preserves the coupled greedy path and compares counts and radii with every hitting policy.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -545,8 +729,8 @@ The formal bound uses the decision radius at every boundary, including
 a possible reset at $0$ or $N$. The count at $N$ excludes a reset at $N$.
 To implement our finite convention and satisfy Lean's global laws, extend
 the data at $t\ge N$ with no rivals, identity updates and constant
-$\eta_N$. Greedy then keeps at $N$, so $R_N=r_N$. The bridge bounds
-every arrival error by $U_t(e_t)$, even before a reset. The scoring
+$\eta_N$. Greedy then keeps at $N$, so $R_N=r_N$. For $t<N$ on the extended common prefix, the arrival error at
+$t+1$ is at most $U_t(e_t)$, even before a reset. The scoring
 error must then be at most that arrival error if kept, or $\eta_{t+1}$
 if restored. The two-token example resets before both tokens and
 retains one tick of error.
@@ -554,7 +738,8 @@ retains one tick of error.
 \paragraph{Independent kernel.}
 In Coq, \tc{Replay.v} proves the scalar box equivalence,
 prefix agreement and schedule dominance. All candidates are scored,
-deviations are two-sided and reset $t$ controls the next boundary.
+deviations are two-sided and reset $t$ acts at boundary $t+1$ in
+the prefix proof. Scheduling charges actions before decision $t$.
 \tc{Length.v} proves integer length comparison from the linear speed
 bound. Both define two-constructor naturals. \tc{GreedyPiercing.v}
 uses Coq's Peano naturals and constructive list lemmas to prove the
@@ -562,17 +747,15 @@ disjoint-interval lower bound and optimality for valid intervals ordered
 by right endpoint. These independent proofs do not reproduce the full
 Lean composition or establish equivalence of the encodings.
 
-\paragraph{Audit.}
+\paragraph{Core audit, excluding Section~\ref{sec:logic}.}
 Lean 4.36.0 checked 180 named results in 21 modules, including
 66 on arithmetic and policies, 14 separate causal-mask results,
 39 on prefixes, 26 on composition and examples, 20 on piercing and
 15 on transport and its use. All 180 axiom reports were empty.
-Coq 8.16.1 reported 58 closed declarations across three files.
-\tc{coqchk} accepted all three.
+Coq 8.16.1 reported 58 closed declarations across three files and
+six more for \tc{ResetHole.v}. All four passed \tc{coqchk}.
 An empty axiom report means no extra axioms were found in those proof
-terms. Both proof assistants use inductive type theory. This is a
-Peano-style construction inside those foundations, with no asserted
-reduction of their entire logics to first-order arithmetic.
+terms. Both proof assistants use inductive type theory. The Peano-style development does not reduce either logic to first-order arithmetic.
 
 \blankpagebreak
 \section{Finite challenges to the implementation}\label{sec:checks}
@@ -757,10 +940,9 @@ audit, the Coq development, seven SMT queries, the deterministic plan,
 the replay timings, the partial Strata score log and both Manim sources.
 The manifest binds the individual files. The checkers read local files
 and write fresh build directories. They do not require a model download.
-The optional live gap collector is separate and is not run by the
-offline reproduction procedure. The archive's \tc{README.md} identifies
+The live gap collector is separate. The archive's \tc{README.md} identifies
 the exact commands, prerequisites and expected outputs. The
-\href{https://github.com/zapabob/photon-reset-certificates/tree/v1.0.0}{versioned sources}
+\href{https://github.com/zapabob/photon-reset-certificates/tree/v1.1.0}{versioned sources}
 and \href{https://doi.org/10.5281/zenodo.25150207}{archival record}
 include the original VM logs and a separate Windows Lean audit.
 
@@ -773,7 +955,7 @@ Proof inventory & Recompile from source with Lean 4.36.0, import all
 modules and check each named declaration. Reject a missing name, unexpected
 dependency or nonzero exit status.\\
 Independent proofs & Run \tc{coqc -q Replay.v} and \tc{coqchk Replay} in the
-Coq source directory. Repeat for \tc{Length.v} and \tc{GreedyPiercing.v}. Check 26, 15 and 17 reports, respectively.\\
+Coq source directory. Repeat for \tc{Length.v} and \tc{GreedyPiercing.v}. Check 26, 15, 17 and, for \tc{ResetHole.v}, 6 closed reports. Audit the standard real assumptions separately.\\
 Enumeration & Rerun the integer enumeration with the recorded plan digest.
 A different earliest witness or prefix optimum is a discrepancy.
 Check the out-of-scope controls separately.\\
@@ -804,8 +986,10 @@ used purpose-written prompts and contains no private conversations or
 model weights. ChatGPT Pro and OpenAI Codex assisted with the proof
 construction, code, checks, graphics, literature search and drafting.
 A ChatGPT Pro Linux VM checked the combined Lean sources,
-Coq, Z3 and cvc5. The local Lean replay used the same source bytes. Generative assistance
-and automated checks do not constitute external peer review.
+Coq, Z3 and cvc5. The local Lean replay used the same source bytes.
+Gemini 4 Neon (Medium), via the agy CLI, challenged the quantifiers
+in Section~\ref{sec:uniform}. The archive records the exchange.
+Automated checks and model critiques do not constitute peer review.
 The contribution is conditional on the documented interface and bounds.
 
 \blankpagebreak

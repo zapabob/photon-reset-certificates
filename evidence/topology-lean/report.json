@@ -1,0 +1,72 @@
+{
+  "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "modules": {
+    "CompletenessStrength": {
+      "inputs": [
+        "OrderIntervalCover"
+      ],
+      "sha256": "7b52a7052e69defc9e67b202aab9f18fd1351485efc5d7fb90b6f435c003df02",
+      "names": [
+        "CompletenessStrength.excludedMiddleOfComplete"
+      ]
+    },
+    "CutCompletion": {
+      "inputs": [
+        "OrderIntervalCover"
+      ],
+      "sha256": "24362f0afeb49eea151283492442d289b13e11bb0c7183740849bc87f314d0ed",
+      "names": [
+        "CutCompletion.straddles",
+        "CutCompletion.beforeInc",
+        "CutCompletion.principalOrder",
+        "CutCompletion.principalBetween",
+        "CutCompletion.comparable",
+        "CutCompletion.unionLeast",
+        "CutCompletion.orderComplete",
+        "CutCompletion.finiteCoverOfCuts"
+      ]
+    },
+    "CutRespect": {
+      "inputs": [
+        "OrderIntervalCover",
+        "CutCompletion"
+      ],
+      "sha256": "456687c387a4f27dda683a58342f9c236a42414a4e870f85a693b4931c338860",
+      "names": [
+        "CutRespect.sameRefl",
+        "CutRespect.sameSymm",
+        "CutRespect.sameTrans",
+        "CutRespect.sameIffHolds",
+        "CutRespect.incCongr",
+        "CutRespect.beforeCongr",
+        "CutRespect.unionCutCongr",
+        "CutRespect.principalCongr",
+        "CutRespect.principalSameIff"
+      ]
+    },
+    "OrderIntervalCover": {
+      "inputs": [],
+      "sha256": "ddf513ba416f6a5c44f9dc6d228eac113051219519a55dc7fa038d05df8d2d3b",
+      "names": [
+        "OrderIntervalCover.supLeast",
+        "OrderIntervalCover.leastUpperBoundsOfComplete",
+        "OrderIntervalCover.completeOfLeastUpperBounds",
+        "OrderIntervalCover.reachedStart",
+        "OrderIntervalCover.extendPrefix",
+        "OrderIntervalCover.finiteSubcoverOfSup",
+        "OrderIntervalCover.finiteSubcover",
+        "OrderIntervalCover.finiteSubcoverOfLeastUpperBounds",
+        "OrderIntervalCover.pullbackCover",
+        "OrderIntervalCover.curveFiniteSubcover"
+      ]
+    }
+  },
+  "theorems": 28,
+  "empty_reports": 28,
+  "build_order": [
+    "OrderIntervalCover",
+    "CompletenessStrength",
+    "CutCompletion",
+    "CutRespect"
+  ]
+}

@@ -10,10 +10,11 @@ def audit():
     a = argparse.ArgumentParser()
     a.add_argument("fresh", type=Path)
     a.add_argument("--lean", default="lean")
+    a.add_argument("--sources", type=Path, help="alternate self-contained Lean source directory")
     opts = a.parse_args()
     target=opts.fresh.resolve()
     target.mkdir(parents=True,exist_ok=False)
-    root=Path(__file__).resolve().parent
+    root=opts.sources.resolve() if opts.sources else Path(__file__).resolve().parent
     lean=shutil.which(opts.lean)
     if not lean: raise RuntimeError("Missing Lean 4.36.0")
     env=dict(os.environ,LEAN_PATH=str(target))

@@ -1,0 +1,49 @@
+lean --version
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+lean -j 5 --root=. -o OrderIntervalCover.olean OrderIntervalCover.lean
+exit 0
+lean -j 5 --root=. -o CompletenessStrength.olean CompletenessStrength.lean
+exit 0
+lean -j 5 --root=. -o CutCompletion.olean CutCompletion.lean
+'CutCompletion.finiteCoverOfCuts' does not depend on any axioms
+'CutCompletion.straddles' does not depend on any axioms
+'CutCompletion.beforeInc' does not depend on any axioms
+'CutCompletion.principalOrder' does not depend on any axioms
+'CutCompletion.principalBetween' does not depend on any axioms
+'CutCompletion.comparable' does not depend on any axioms
+'CutCompletion.unionLeast' does not depend on any axioms
+'CutCompletion.orderComplete' does not depend on any axioms
+exit 0
+lean -j 5 --root=. -o CutRespect.olean CutRespect.lean
+exit 0
+lean -j 5 --root=. FreshAudit.lean
+'OrderIntervalCover.supLeast' does not depend on any axioms
+'OrderIntervalCover.leastUpperBoundsOfComplete' does not depend on any axioms
+'OrderIntervalCover.completeOfLeastUpperBounds' does not depend on any axioms
+'OrderIntervalCover.reachedStart' does not depend on any axioms
+'OrderIntervalCover.extendPrefix' does not depend on any axioms
+'OrderIntervalCover.finiteSubcoverOfSup' does not depend on any axioms
+'OrderIntervalCover.finiteSubcover' does not depend on any axioms
+'OrderIntervalCover.finiteSubcoverOfLeastUpperBounds' does not depend on any axioms
+'OrderIntervalCover.pullbackCover' does not depend on any axioms
+'OrderIntervalCover.curveFiniteSubcover' does not depend on any axioms
+'CompletenessStrength.excludedMiddleOfComplete' does not depend on any axioms
+'CutCompletion.straddles' does not depend on any axioms
+'CutCompletion.beforeInc' does not depend on any axioms
+'CutCompletion.principalOrder' does not depend on any axioms
+'CutCompletion.principalBetween' does not depend on any axioms
+'CutCompletion.comparable' does not depend on any axioms
+'CutCompletion.unionLeast' does not depend on any axioms
+'CutCompletion.orderComplete' does not depend on any axioms
+'CutCompletion.finiteCoverOfCuts' does not depend on any axioms
+'CutRespect.sameRefl' does not depend on any axioms
+'CutRespect.sameSymm' does not depend on any axioms
+'CutRespect.sameTrans' does not depend on any axioms
+'CutRespect.sameIffHolds' does not depend on any axioms
+'CutRespect.incCongr' does not depend on any axioms
+'CutRespect.beforeCongr' does not depend on any axioms
+'CutRespect.unionCutCongr' does not depend on any axioms
+'CutRespect.principalCongr' does not depend on any axioms
+'CutRespect.principalSameIff' does not depend on any axioms
+exit 0

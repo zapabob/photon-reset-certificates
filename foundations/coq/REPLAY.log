@@ -1,0 +1,30 @@
+Real interval proof verification, 2026-12-13
+Coq 8.16.1 / OCaml 4.13.1
+Image photon-coq:bookworm-20261213
+Image ID sha256:c60e5c7f2784afeef2a0e95b8d2aa5834f812b1a4ea78d97dbfbdef523fd1f9d
+One CPU and 512 MiB, read-only root, network disabled.
+The /work directory was the only writable host mount.
+Minimum MiB in JSON records ordered as RAM, commit, H volume, C volume.
+
+coqc --version && coqc -q RealIntervalCover.v
+exit 0, coqc02.log, minimum MiB [13098, 40432, 32337, 8918]
+coqchk RealIntervalCover
+exit 0, coqchk02.log, minimum MiB [8715, 34621, 32654, 8625]
+coqc -q LibraryAudit.v
+exit 0, libraryaudit.log, minimum MiB [9144, 35579, 34737, 8631]
+
+All 6 declarations verified twice. Keys as in README.md.
+between  F, L
+singleton  L
+extend  F, L
+finite_subcover_nn  F, L, W
+finite_subcover  F, L, W, C
+open_interval_subcover  F, L, W, C
+
+SHA-256
+23c2fe80252aaa172629d42f60f6f9dc5eaa41a2b5023a3566eb018157b9c502  RealIntervalCover.v
+47b5c50be9849a8b5f5c7471a0709cec7e1faa5f03e4fee59c87d4765807c0e9  LibraryAudit.v
+ee274c10d7524eb1a464548a1e1f654dda295cf6e058b814ace33cb6d5bd1c37  LibrarySources.sha256
+b3bb91f2ef64b02250eb3bb0db2363956779fd7efa6b2bd0592737b8cbf3e3eb  coqc02.log
+2ceb712c58ae347c6721d3532d604cf4bcf9d495e1d2ea81dbfef540ba3d071e  coqchk02.log
+0ebb65732bc12910c607883ea19880e26089bd5c43b22c051d0f293edd239957  libraryaudit.log
