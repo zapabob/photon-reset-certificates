@@ -5,7 +5,7 @@ authors:
   - family-names: Minegishi
     given-names: Ryo
     orcid: "https://orcid.org/0009-0007-1271-0690"
-version: 1.1.0
+version: 1.2.0
 date-released: 2026-12-13
 doi: "10.5281/zenodo.25150207"
 repository-code: "https://github.com/zapabob/photon-reset-certificates"
@@ -21,4 +21,4 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0007-1271-0690"
   doi: "10.5281/zenodo.25150207"
   year: 2026
-  version: 1.1.0
+  version: 1.2.0

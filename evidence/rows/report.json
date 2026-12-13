@@ -1,0 +1,31 @@
+{
+  "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "modules": {
+    "Reachable": {
+      "inputs": [],
+      "sha256": "d039d6f11e8ac35487e2d83bb8616f4185c399c38ab638fb49c00653f9008759",
+      "names": [
+        "Reachable.reachableIff",
+        "Reachable.policyIff"
+      ]
+    },
+    "ResetRows": {
+      "inputs": [],
+      "sha256": "0910cfdb89e12fad9516e4bd1616590e61d4579cd674a36352591ca00254533f",
+      "names": [
+        "ResetRows.rowCriterion",
+        "ResetRows.baseline",
+        "ResetRows.lastIffHit",
+        "ResetRows.alternatives",
+        "ResetRows.count_min",
+        "ResetRows.tie_radius_fails"
+      ]
+    }
+  },
+  "theorems": 8,
+  "empty_reports": 8,
+  "build_order": [
+    "Reachable",
+    "ResetRows"
+  ]
+}

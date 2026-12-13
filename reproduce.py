@@ -31,7 +31,8 @@ def fileset():
         require(not f.is_symlink() and f.resolve().is_relative_to(ROOT), name)
         require(name not in checked and f.is_file() and sha(f) == digest, name)
         checked.add(name)
-    required = {"independent/GreedyPiercing.v", "independent/ResetHole.v",
+    required = {"rows/ResetRows.v", "rows/Reachable.v",
+                "independent/GreedyPiercing.v", "independent/ResetHole.v",
                 "foundations/coq/RealIntervalCover.v", "foundations/coq/LibraryAudit.v",
                 "foundations/coq/coqc02.log", "foundations/coq/libraryaudit.log",
                 "proofs/audit.py", "independent/Replay.v", "independent/Length.v",
@@ -42,7 +43,8 @@ def fileset():
     # Disjoint source trees are built separately. No geometric imports are
     # allowed on any path from the discrete scheduling result.
     for code, logs, count, size in [("proofs", "windows", 180, 21),
-                                    ("foundations/lean", "topology-lean", 28, 4)]:
+                                    ("foundations/lean", "topology-lean", 28, 4),
+                                    ("rows", "rows", 8, 2)]:
         record = "evidence/" + logs + "/report.json"
         require(record in checked, record)
         stored = json.loads((ROOT / record).read_bytes())
@@ -67,12 +69,14 @@ def fileset():
             require(cone == {"PhotonIntervalPiercing", "PhotonRecGenPolicy",
                              "PhotonRecGenSchedule", "PhotonRecGenTrace", "PhotonRecGenRobust",
                              "PhotonRecGenMargin", "PhotonRecGenPeano"}, "unexpected piercing import")
+        elif code == "rows":
+            require(graph == {"Reachable": set(), "ResetRows": set()}, "unexpected row import")
         else:
             require(graph == {"CutCompletion": {"OrderIntervalCover"},
                               "CompletenessStrength": {"OrderIntervalCover"},
                               "CutRespect": {"OrderIntervalCover", "CutCompletion"},
                               "OrderIntervalCover": set()}, "unexpected topology import")
-    print(f"PASS {len(checked)} archived digests and disjoint Lean graphs (21 + 4)", flush=True)
+    print(f"PASS {len(checked)} archived digests and disjoint Lean graphs (21 + 4 + 2)", flush=True)
 
 
 def run(*args, cwd=ROOT):
@@ -86,8 +90,9 @@ def python(path, *args):
 
 def coq(tmp):
     for stem, count in [("Replay", 26), ("Length", 15), ("GreedyPiercing", 17),
-                        ("ResetHole", 6)]:
-        src = ROOT / "independent" / (stem + ".v")
+                        ("ResetHole", 6), ("ResetRows", 4), ("Reachable", 2)]:
+        source_dir = "rows" if stem in {"ResetRows", "Reachable"} else "independent"
+        src = ROOT / source_dir / (stem + ".v")
         shutil.copyfile(src, tmp / src.name)
         out = subprocess.run(["coqc", "-q", src.name], cwd=tmp, check=True,
                              capture_output=True, text=True)
@@ -130,6 +135,7 @@ def main():
     fileset()
     python("recgen_control/verify_replication.py")
     python("strata/public/gaps.py")
+    python("rows/check_rows.py")
     if not args.quick:
         python("analysis/deterministic_check.py")
     with tempfile.TemporaryDirectory(prefix="reset-replay-") as name:
@@ -146,6 +152,12 @@ def main():
             saved = json.loads((ROOT / "evidence/topology-lean/report.json").read_bytes())
             for key in ("theorems", "empty_reports", "modules"):
                 require(fresh[key] == saved[key], f"topology audit mismatch for {key}")
+            python("proofs/audit.py", tmp / "rows", "--lean", args.lean,
+                   "--sources", ROOT / "rows")
+            rows = json.loads((tmp / "rows/report.json").read_bytes())
+            saved = json.loads((ROOT / "evidence/rows/report.json").read_bytes())
+            for key in ("theorems", "empty_reports", "modules"):
+                require(rows[key] == saved[key], f"row audit mismatch for {key}")
             python("crosscheck/run_crosscheck.py", "--proofs", ROOT / "proofs",
                    "--analysis", ROOT / "analysis", "--lean", args.lean)
             python("piercing_check/run_piercing.py", "--proofs", ROOT / "proofs",

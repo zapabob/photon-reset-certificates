@@ -2,16 +2,18 @@
 
 **Ryo Minegishi** · Independent Researcher, Japan · [ORCID](https://orcid.org/0009-0007-1271-0690)
 
-[Read the paper](paper/Minimum_Reset_Certificates.pdf) · [TeX](paper/main.tex) · [Archive and citation](https://doi.org/10.5281/zenodo.25150207) · [Release v1.1.0](https://github.com/zapabob/photon-reset-certificates/releases/tag/v1.1.0)
+[Read the paper](paper/Minimum_Reset_Certificates.pdf) · [TeX](paper/main.tex) · [Archive and citation](https://doi.org/10.5281/zenodo.25150207) · [Release v1.2.0](https://github.com/zapabob/photon-reset-certificates/releases/tag/v1.2.0)
 
 Given reference scores, how often must a decoder restore its state to certify the same greedy choices? If a restored state is safe, its residual is a lower bound on the incoming radius, and the test and transition are monotone in the required directions, waiting until the next uncertified decision minimizes the number of restorations on every prefix. At the same count it also minimizes the next incoming radius. The guarantee applies to policies certifying the same independent score intervals. It does not predict inference speed.
+
+For fixed acceptance tests, a schedule family is representable by interval hits precisely when adding resets preserves feasibility. Sections 7 and 8 distinguish a test that works for every safe lower set on one row from the exact test using reachable choices across all rows. A two-decision trace separates minimum count from minimum next radius. See the [Lean row proof](rows/ResetRows.lean), [Coq proof](rows/ResetRows.v), and the [Lean](rows/Reachable.lean) and [Coq](rows/Reachable.v) reachability interfaces.
 
 ![Times 1 and 3 hit every required interval. The disjoint intervals from 0 to 1 and from 2 to 3 force at least two hits.](paper/piercing.png)
 
 ## Read the argument
 
 1. [Recursive arithmetic](proofs/PhotonRecGenPeano.lean) defines order, addition and multiplication from zero and successor. The code works inside Lean's inductive type theory. It makes no claim to construct real analysis or the Lean kernel inside first-order Peano arithmetic.
-2. [Squared-speed comparisons](proofs/PhotonGeometricPolicy.lean) and [partition sums](proofs/PhotonLengthTransport.lean) imply an integer distance bound. Section 11 supplies the premises from Riemannian data. Section 12 proves that compactness of individual path images cannot ensure a uniform gain. The differential comparisons, integration, choice of near minimizers and calibration of actual model distances are analytic obligations outside the arithmetic proof.
+2. [Squared-speed comparisons](proofs/PhotonGeometricPolicy.lean) and [partition sums](proofs/PhotonLengthTransport.lean) imply an integer distance bound. Section 13 supplies the premises from Riemannian data. Section 14 proves that compactness of individual path images cannot ensure a uniform gain. The differential comparisons, integration, choice of near minimizers and calibration of actual model distances are analytic obligations outside the arithmetic proof.
 3. [Score boxes](proofs/PhotonRecGenRobust.lean) and the [trace diagnostic](proofs/PhotonRecGenTrace.lean) produce a first adverse comparison. A corner of the box need not be realizable by a decoder. One-sided deviations are sufficient to propagate a [common prefix](proofs/PhotonPrefixVM.lean).
 4. [Scheduling](proofs/PhotonRecGenSchedule.lean) compares counts and radii together. [Interval piercing](proofs/PhotonIntervalPiercing.lean) proves that every required interval must contain a reset. The [combined theorem](proofs/PhotonMetricPiercing.lean) is `PhotonGeometricPolicy.metricPathAndPiercing`. Its assumptions are explicit. It does not certify every model or every sampler.
 5. [Independent Coq proofs](independent/) establish the scalar comparison, prefix induction, schedule dominance, length bound and a separate interval argument. The [VM evidence guide](evidence/vm/README.md) identifies the exact inputs, counts and scope. The two encodings are not proven equivalent. [Seven small SMT queries](evidence/smt03/) check local implications.
@@ -25,7 +27,7 @@ A counterexample explains why reset safety alone does not suffice. At the last d
 
 ## Reproduce
 
-Use a writable clean checkout of tag `v1.1.0` or extract `Minimum_Reset_Evidence.zip` into a new directory. Keep original line endings and use Python 3.10 or newer with assertions enabled. No model, network, GPU, account or private data is needed after installing the chosen dependencies.
+Use a writable clean checkout of tag `v1.2.0` or extract `Minimum_Reset_Evidence.zip` into a new directory. Keep original line endings and use Python 3.10 or newer with assertions enabled. No model, network, GPU, account or private data is needed after installing the chosen dependencies.
 
 ```sh
 python -I -B reproduce.py
@@ -56,6 +58,7 @@ Build the paper with three passes of pdfLaTeX in `paper/` or run `tectonic --unt
 | [Interval comparison](piercing_check/README.md) | 39,320 intervals. All 249,408 action words agree on feasibility and hitting, with 150,379 passing |
 | [SMT](evidence/smt03/report.json) | Both solvers report SAT twice and UNSAT five times |
 | [Replay](recgen_control/PROTOCOL.md) | 28,431 trajectories, 85,293 updates, both negative controls, six periods and five paired comparisons |
+| [Fixed and universal tests](evidence/rows/report.json) | Eight additional Lean results in two modules. Six additional closed Coq results in two files. Concrete finite-set realization is explained in the paper |
 | [Reference scores](strata/public/README.md) | 24 dependent positions from three completed prompts. Prompt four reached the timeout. No further prompts were sent |
 
 The additional imported-definition and interval comparisons are post hoc deterministic checks. No inferential test is assigned to exhaustive counts. Timing analysis uses two-sided exact paired sign tests with Holm adjustment and pointwise rank intervals. Reanalyzing the saved observations is deterministic. New elapsed times will vary. The pilot files `results.csv` and `timings.csv` do not enter the confirmatory tests.
@@ -64,6 +67,6 @@ The optional live Strata collector is specific to a Windows setup with C and H d
 
 ## Provenance and licenses
 
-This is a standalone preprint and reproducibility package. The [earlier paper](https://doi.org/10.5281/zenodo.25092667) is cited for background. Its 169-claim inventory is separate. The [periodic replay sources and records](https://github.com/zapabob/Strata/tree/07fa56ae7079e966c5b0d56990f872c893feaee9/tests/hyper_photon/recgen_control) were preserved from Strata. The reference server reported native engine 0.1.79. That version string does not identify its binary with the repository commit. ChatGPT Pro and OpenAI Codex assisted with the manuscript, proofs, figures, experiments and checks. The [Japanese mathematical exchange](evidence/discussion/Neon-discussion-ja.md) preserves the three prompts and replies from Gemini 4 Neon (Medium), selected as `gemini-4-neon-medium` via agy. The initial XHigh request timed out without a reply. Section 12 fixes the endpoints and makes the length tolerance tend to zero. The uniform bound is a separate hypothesis. This exchange records model-assisted criticism, including errors corrected in follow-up discussion. It is not peer review.
+This is a standalone preprint and reproducibility package. The [earlier paper](https://doi.org/10.5281/zenodo.25092667) is cited for background. Its 169-claim inventory is separate. The [periodic replay sources and records](https://github.com/zapabob/Strata/tree/07fa56ae7079e966c5b0d56990f872c893feaee9/tests/hyper_photon/recgen_control) were preserved from Strata. The reference server reported native engine 0.1.79. That version string does not identify its binary with the repository commit. ChatGPT Pro and OpenAI Codex assisted with the manuscript, proofs, figures, experiments and checks. The [Japanese mathematical exchange](evidence/discussion/Neon-discussion-ja.md) preserves the five prompts and replies from Gemini 4 Neon (Medium), selected as `gemini-4-neon-medium` via agy. Six further replies from Gemini Neon via the web interface are recorded separately in the same file. The initial XHigh request timed out without a reply. Section 14 fixes the endpoints and makes the length tolerance tend to zero. The uniform bound is a separate hypothesis. This exchange records model-assisted criticism, including errors corrected in follow-up discussion. It is not peer review.
 
 Copyright 2026 Ryo Minegishi. Text, figures and data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original proof and program sources are licensed under the [MIT license](LICENSE_CODE_MIT.txt). Third-party tools and references retain their own terms.

@@ -56,8 +56,7 @@ monotone updates, safe resets and a lower bound on incoming radii,
 resetting immediately before the first uncertified decision minimizes
 the number of resets on every prefix. At equal counts it minimizes the
 next incoming radius. Any cheaper policy admits an explicit adverse score
-table. We derive an integer interval piercing formulation and a three-step
-counterexample without the lower bound. We give a Riemannian sufficient
+table. We characterize when feasible schedules are exactly the hitting sets of integer intervals. Two decisions suffice to separate minimum count from minimum next radius. We give a Riemannian sufficient
 condition for the error estimates, separate its analytic assumptions
 from the verified integer reasoning, and report Lean and Coq proofs
 alongside exhaustive checks on 31,176 scheduling instances. Applying this to a decoder requires justified state and score bounds. It gives no distributional guarantee
@@ -85,7 +84,7 @@ Computing reference scores online may itself consume the savings.
 The main result is a prefix-by-prefix comparison with every feasible
 schedule, including one chosen with knowledge of the entire trace.
 We connect interval piercing to a test that uses only the current row
-and incoming radius. Its residual bound is explicit.
+and incoming radius. 
 Failure has two meanings. A rejected
 score box contains a constructive witness. An uncertified execution can still emit the reference tokens.
 
@@ -158,8 +157,8 @@ can vary independently. The test at radius $R$ is
  \pass_t(R)\quad\Longleftrightarrow\quad
  \forall j<n_t,\quad v_{tj}+2\epsilon_t(R)<u_t .
 \end{equation}
-It is downward closed in $R$. Its implementation uses addition and strict
-comparison, so small scores require no signed subtraction.
+With at least one rival and $\Delta_t=u_t-\max_j v_{tj}$, this reads
+$\Delta_t>2G_tR$ for~\eqref{eq:affine}. The test is downward closed in $R$.
 
 \begin{theorem}[Exact rejection witness]\label{th:box}
 For a fixed row, the proposed winner is strictly greater than every rival
@@ -314,11 +313,11 @@ policy might still work for a particular correlated implementation.
 \section{Which intervals must a policy hit?}\label{sec:pierce}
 Denote by $\rho_{s,t}$ the scoring radius at $t$ if the last reset through $t$ was at
 $s\le t$. Then $\rho_{s,t}=U_{t-1}\circ\cdots\circ U_s(\eta_s)$, with
-empty composition equal to the identity. Write $\rho_{-1,t}$ for the
+empty composition equal to the identity. Write $\rho_{\bot,t}$ for the
 no-reset run starting at $r_0$. The floor condition and monotonicity
 give
 \[
- \rho_{-1,t}\ge\rho_{0,t}\ge\cdots\ge\rho_{t,t}.
+ \rho_{\bot,t}\ge\rho_{0,t}\ge\cdots\ge\rho_{t,t}.
 \]
 Indeed, for consecutive reset times propagate
 $U_s(\eta_s)\ge\eta_{s+1}$ through the common suffix. The initial
@@ -327,7 +326,7 @@ comparison propagates $r_0\ge\eta_0$.
 \begin{theorem}[Interval representation]\label{th:pierce}
 Under~\eqref{eq:floor} and the hypotheses of Theorem~\ref{th:greedy},
 use the closed integer interval
-$[\ell_t,t]$ for every $t<N$ where $\pass_t(\rho_{-1,t})$ fails, with
+$[\ell_t,t]$ for every $t<N$ where $\pass_t(\rho_{\bot,t})$ fails, with
 $\ell_t=\min\{s\in[0,t]:\pass_t(\rho_{s,t})\}$.
 A policy is feasible exactly when its reset times hit every interval.
 Greedy takes the right endpoint of each as yet unhit interval in time order.
@@ -358,6 +357,142 @@ that endpoint. Every feasible policy therefore spends at least one reset
 per triggering interval. This gives a second count proof, while
 Theorem~\ref{th:greedy} also proves radius dominance. One can carry the
 radius forward and scan the current row without constructing intervals.
+
+\blankpagebreak
+\section{Minimum count without radius dominance}\label{sec:rows}
+At a fixed decision $t$, order the possible last actions as
+$\bot<0<\cdots<t$. The free symbol $\bot$ denotes no restoration through
+$t$, whereas restoring at $0$ costs one. Write $x_i=\rho_{i,t}$, so
+$x_t=\eta_t$. The values depend only on the last action and the fixed
+reference prefix. They may lie in any preorder. Put $A_t=\{i:x_i\in S_t\}$.
+
+\begin{theorem}[Exact test for one row]\label{th:row}
+The following are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item For every downward closed $S_t$ containing $\eta_t$, the accepted
+choices form a nonempty suffix.
+\item For every $i<j\le t$, including $i=\bot$, one has
+\begin{equation}\label{eq:row}
+ x_j\le x_i\quad\text{or}\quad x_j\le\eta_t .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For necessity choose $S_t=\downarrow x_i\cup\downarrow\eta_t$,
+where $\downarrow y=\{z:z\le y\}$. This lower set accepts $i$ and $t$.
+Acceptance of $j$ is precisely the disjunction. Conversely, if $i$
+passes, either inequality puts $x_j$ in $S_t$, and $t$ always passes.
+For one fixed test the disjunction can fail even if every choice passes.
+\end{proof}
+
+\paragraph{All decisions.}
+Under~\eqref{eq:row} on every row, a passing baseline makes that row
+automatic. Otherwise the last action passes exactly when the schedule
+hits $[\min A_t,t]$. Any point of $[0,t]$ suffices when $\min A_t=0$.
+Taking the conjunction and applying the disjoint-interval argument of
+Section~\ref{sec:pierce} proves minimum count on every prefix.
+The first inequality alone follows from~\eqref{eq:floor} and monotonicity.
+The second permits a later choice to be worse than an earlier one.
+
+\paragraph{Two decisions separate the objectives.}
+Set $r_0=2$, $(\eta_0,\eta_1)=(0,1)$ and $U_0=U_1=\mathrm{id}$.
+Accept integer radii up to $\tau_t$ inclusive. A single rival at zero,
+gain one and winner score $2\tau_t+1$ implement these tests.
+\begin{center}
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+$t$ & $\tau_t$ & $x_\bot$ & $x_0$ & $x_1$ & $A_t$\\
+\midrule
+0 & 2 & 2 & 0 & --- & $\{\bot,0\}$\\
+1 & 1 & 2 & 0 & 1 & $\{0,1\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both rows satisfy~\eqref{eq:row}. Greedy chooses $\{1\}$, while $\{0\}$
+also hits the only interval. Both cost one, the minimum. Their next
+radii $r_2$ are respectively one and zero. With only one decision
+there is no distinct equal-count policy. Changing just $U_1$ to the
+constant zero map ties both next radii despite $x_1>x_0$. Monotone
+improvement is thus not necessary on an individual trace.
+
+\paragraph{Independent checks.}
+In the two \tc{ResetRows} files, \id{rowCriterion} and
+\id{row\_criterion} quantify over all such tests. The Booleans in
+\id{tie\_radius\_fails} say whether to pay at zero and one, in that order.
+Both kernels check the greedy cost against all feasible alternatives.
+Their \tc{r0} and \tc{r1} compute the scoring radii $R_0,R_1$. The
+terminal equality $r_2=R_1$ uses the identity update. The constant
+update above is a separate comparison.
+
+\blankpagebreak
+\section{Which choices survive earlier decisions?}\label{sec:reach}
+Now fix the tests. A late row may accept an early choice that no feasible
+history can realize. We characterize exactly when adding arbitrary resets
+preserves feasibility. This is also the boundary for representing the
+entire feasible family by ordinary interval constraints on reset times.
+
+Let $D=\{0,\ldots,N-1\}$, $P\subseteq D$ and
+$s_t(P)=\max(\{\bot\}\cup(P\cap[0,t]))$. Each row has a fixed
+accepted set $A_t\subseteq\{\bot,0,\ldots,t\}$ with $t\in A_t$. Put
+\[
+ \mathcal F=\{P:\forall t\in D,\ s_t(P)\in A_t\},\qquad
+ K_t=\{s_t(P):P\in\mathcal F\},\qquad m_t=\min K_t .
+\]
+The all-reset schedule is feasible, so these minima exist. They are
+prefix quantities. Every feasible prefix extends by resetting at all
+remaining decisions. Thus $K_0=A_0$ for $N>0$ and, for $t>0$,
+\[
+ K_t=(K_{t-1}\cup\{t\})\cap A_t.
+\]
+Indeed one may keep a feasible last choice precisely when it passes
+again, or restore immediately. This recurrence computes the sets without
+enumerating schedules.
+
+\begin{theorem}[Reachable choices]\label{th:reach}
+The following three properties are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item $\mathcal F$ is upward closed under inclusion of reset times.
+\item For every $t$, all choices from $m_t$ through $t$ belong to $A_t$.
+\item $\mathcal F$ consists exactly of schedules that hit each integer
+interval $[m_t,t]$ for $m_t\ne\bot$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (1) to (2), choose a feasible schedule realizing $m_t$.
+Insert any later choice $j\le t$. The enlarged schedule remains feasible
+and its last action through $t$ is $j$. For (2) to (3), feasibility implies
+$s_t(P)\ge m_t$ by definition, and (2) makes the inequalities sufficient.
+Each is automatic for $m_t=\bot$ and otherwise means a hit. Finally
+adding points preserves every hit, proving (1). Any representation by
+interval hits must likewise be upward closed.
+\end{proof}
+
+\paragraph{A hole hidden by an earlier decision.}
+Take $r_0=3$, identity updates, restored radii $(1,2,0,1)$ and inclusive
+thresholds $(3,3,0,1)$. Decision two forces a reset at two. The last
+row has values $(3,1,2,0,1)$ and accepts $\{0,2,3\}$. Its hole at one
+does no harm because $K_3=\{2,3\}$. Exactly the schedules containing
+two pass all rows. In general $m_t$ must be computed from reachable
+choices. A raw test at $\bot$ does not capture earlier restrictions.
+
+\paragraph{Formal boundary.}
+The \tc{Reachable} interfaces use natural codes. Instantiate
+$\bot$ by zero and paid $s$ by $s+1$. Lean allows an arbitrary row
+index and cap. Coq uses natural rows, so extend the table beyond the
+horizon by unrestricted tests, allowing every finite schedule to add
+later points. Both prove (1) equivalent to (2) and, under (2), the lower-bound
+test in (3), given bounded last choices, monotonicity under inclusion,
+insertion and attained minima. Their realization by finite schedules
+and the recursion for $K_t$ are the arguments above.
+
+\paragraph{Exhaustive check of the distinction.}
+For $1\le N\le5$ we enumerated all $33{,}866$ tables with safe immediate
+resets and all $1{,}065{,}508$ table--schedule pairs. The three properties
+agreed in every case. Of $15{,}868$ upward closed families (counted by
+table), $14{,}996$ had a row that was not a suffix. These are exact
+finite counts, with no sampling or population inference.
 
 \blankpagebreak
 \section{How the hypotheses can fail}\label{sec:limits}
@@ -747,15 +882,17 @@ disjoint-interval lower bound and optimality for valid intervals ordered
 by right endpoint. These independent proofs do not reproduce the full
 Lean composition or establish equivalence of the encodings.
 
-\paragraph{Core audit, excluding Section~\ref{sec:logic}.}
+\paragraph{Core audit.}
 Lean 4.36.0 checked 180 named results in 21 modules, including
 66 on arithmetic and policies, 14 separate causal-mask results,
 39 on prefixes, 26 on composition and examples, 20 on piercing and
 15 on transport and its use. All 180 axiom reports were empty.
 Coq 8.16.1 reported 58 closed declarations across three files and
 six more for \tc{ResetHole.v}. All four passed \tc{coqchk}.
-An empty axiom report means no extra axioms were found in those proof
-terms. Both proof assistants use inductive type theory. The Peano-style development does not reduce either logic to first-order arithmetic.
+Separately, Sections~\ref{sec:rows}--\ref{sec:reach} add eight empty Lean
+reports and six closed Coq reports. Section~\ref{sec:logic} has its own
+audit. Empty reports concern global dependencies in these type theories.
+They do not reduce the logic to first-order arithmetic.
 
 \blankpagebreak
 \section{Finite challenges to the implementation}\label{sec:checks}
@@ -926,7 +1063,8 @@ different axis. Neither property supplies the gains in~\eqref{eq:affine}.
 \section{Conclusion}
 For an explicit sequence of score tests, the first loss of certification
 is an optimal time to restore under the floor and unit-cost assumptions.
-The radius tie-break in~\eqref{eq:opt} is essential to the induction.
+The reachable-choice criterion characterizes the interval reduction
+even when the equal-count radius guarantee fails.
 A decoder study still needs paired bottlenecks at the same state,
 post-restoration joint errors and score bounds on held-out common prefixes.
 One violation refutes a proposed uniform calibration.
@@ -942,7 +1080,7 @@ The manifest binds the individual files. The checkers read local files
 and write fresh build directories. They do not require a model download.
 The live gap collector is separate. The archive's \tc{README.md} identifies
 the exact commands, prerequisites and expected outputs. The
-\href{https://github.com/zapabob/photon-reset-certificates/tree/v1.1.0}{versioned sources}
+\href{https://github.com/zapabob/photon-reset-certificates/tree/v1.2.0}{versioned sources}
 and \href{https://doi.org/10.5281/zenodo.25150207}{archival record}
 include the original VM logs and a separate Windows Lean audit.
 
@@ -955,8 +1093,8 @@ Proof inventory & Recompile from source with Lean 4.36.0, import all
 modules and check each named declaration. Reject a missing name, unexpected
 dependency or nonzero exit status.\\
 Independent proofs & Run \tc{coqc -q Replay.v} and \tc{coqchk Replay} in the
-Coq source directory. Repeat for \tc{Length.v} and \tc{GreedyPiercing.v}. Check 26, 15, 17 and, for \tc{ResetHole.v}, 6 closed reports. Audit the standard real assumptions separately.\\
-Enumeration & Rerun the integer enumeration with the recorded plan digest.
+Coq source directory. Repeat for \tc{Length.v} and \tc{GreedyPiercing.v}. Check 26, 15, 17, then 6 for \tc{ResetHole}, 4 for \tc{ResetRows} and 2 for \tc{Reachable}. Audit the standard real assumptions separately.\\
+Enumeration & Rerun the planned integer enumeration. Separately, run \tc{rows/check\_rows.py} for the subsequent fixed-test check.
 A different earliest witness or prefix optimum is a discrepancy.
 Check the out-of-scope controls separately.\\
 Timing & Recompute counts, paired differences, order statistics, sign tests
@@ -988,7 +1126,8 @@ construction, code, checks, graphics, literature search and drafting.
 A ChatGPT Pro Linux VM checked the combined Lean sources,
 Coq, Z3 and cvc5. The local Lean replay used the same source bytes.
 Gemini 4 Neon (Medium), via the agy CLI, challenged the quantifiers
-in Section~\ref{sec:uniform}. The archive records the exchange.
+in Section~\ref{sec:uniform} and the reset example. Gemini Neon also
+reviewed Sections~\ref{sec:rows}--\ref{sec:reach} via its web interface.
 Automated checks and model critiques do not constitute peer review.
 The contribution is conditional on the documented interface and bounds.
 

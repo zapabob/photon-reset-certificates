@@ -1,0 +1,25 @@
+lean --version
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+lean -j 5 --root=. -o Reachable.olean Reachable.lean
+'Reachable.reachableIff' does not depend on any axioms
+'Reachable.policyIff' does not depend on any axioms
+exit 0
+lean -j 5 --root=. -o ResetRows.olean ResetRows.lean
+'ResetRows.alternatives' does not depend on any axioms
+'ResetRows.count_min' does not depend on any axioms
+'ResetRows.tie_radius_fails' does not depend on any axioms
+'ResetRows.rowCriterion' does not depend on any axioms
+'ResetRows.baseline' does not depend on any axioms
+'ResetRows.lastIffHit' does not depend on any axioms
+exit 0
+lean -j 5 --root=. FreshAudit.lean
+'Reachable.reachableIff' does not depend on any axioms
+'Reachable.policyIff' does not depend on any axioms
+'ResetRows.rowCriterion' does not depend on any axioms
+'ResetRows.baseline' does not depend on any axioms
+'ResetRows.lastIffHit' does not depend on any axioms
+'ResetRows.alternatives' does not depend on any axioms
+'ResetRows.count_min' does not depend on any axioms
+'ResetRows.tie_radius_fails' does not depend on any axioms
+exit 0
