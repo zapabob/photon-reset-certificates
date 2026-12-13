@@ -1,8 +1,8 @@
 # Which errors can a state reset remove?
 
-This is a post-publication supplement to
+This supplement extends version 1.2 of
 [Minimum-Reset Certificates](https://doi.org/10.5281/zenodo.25150207).
-The archive remains unchanged. This experiment compares stored rows.
+That archive remains unchanged. This experiment compares stored rows.
 It supplies no model answers or benchmark of disk traffic.
 
 ## A static table can change the winning token
@@ -78,8 +78,24 @@ Pass --coq-image with the name of a local [Coq image](../../independent/coq-buil
 to use a network-disabled container. Choose an unused report filename.
 
 ~~~sh
-python -I -B run.py --report new-check.json
+python -I -B run.py --with-cone --report new-check.json
 ~~~
+
+## Prefix causality and its hypotheses
+
+[Lean](PrefixCone.lean) and [Coq](PrefixCone.v) prove that agreeing
+through the current input position suffices for agreement of the abstract
+lookup, gate, temporal taps and mixing output there. The input at position
+$t$ is available when predicting $t+1$. This uses a prefix-causal hidden
+state, deterministic operations and common boundary history. The stale
+history counterexample shows why the last condition matters. The
+[combined check](verification-cone.json) covers **ten theorems and eleven
+definitions per kernel**, including TableGap. It does not certify a device
+kernel or an inference transcript.
+
+[Figure and reproduction instructions](figure/)
+
+![Time dependence and residual mixing](figure/engram_hc.png)
 
 ## Implementation boundary
 

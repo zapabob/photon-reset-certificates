@@ -18,19 +18,26 @@ def main():
     cli.add_argument("--coq-image")
     cli.add_argument("--scratch", type=Path)
     cli.add_argument("--report", type=Path)
+    cli.add_argument("--with-cone", action="store_true", help="Include the causal PLE and four-stream block")
     args = cli.parse_args()
     spec = importlib.util.spec_from_file_location(
         "checks", ROOT.parent / "speculative" / "run.py"
     )
     checks = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(checks)
+    modules = dict(INVENTORY)
+    if args.with_cone:
+        modules["PrefixCone"] = (
+            "tapSame lookupCausal injectCausal blockCausal nextStrict staleHistory",
+            "Four Same Causal tap lookup inject block predict",
+        )
     with tempfile.TemporaryDirectory(dir=args.scratch) as folder:
         result = checks.check(
             Path(folder).resolve(),
             args.lean,
             args.coq_image,
             root=ROOT,
-            inventory=INVENTORY,
+            inventory=modules,
         )
     if args.report:
         with args.report.open("x", encoding="utf-8", newline="\n") as out:

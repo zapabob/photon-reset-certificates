@@ -1,0 +1,46 @@
+{
+  "python": "3.12.10",
+  "manim": "0.19.0",
+  "manimpango": "0.6.0",
+  "numpy": "2.5.3",
+  "pycairo": "1.27.0",
+  "pillow": "13.0.0",
+  "font": "Segoe UI",
+  "renderer": "cairo",
+  "pixels": [
+    2400,
+    1512
+  ],
+  "width_mm": 160,
+  "strata_source": "7758bb4a59abfe4387a35d91da5ccbcaf70e6f2e",
+  "geometry": {
+    "token_offsets": {
+      "2": [
+        -1,
+        0
+      ],
+      "3": [
+        -2,
+        -1,
+        0
+      ]
+    },
+    "heads_per_order": 8,
+    "rows_read": 16,
+    "values_per_row": 128,
+    "injection_layer_zero_based": 1,
+    "normalized_offsets": [
+      0,
+      -3,
+      -6,
+      -9
+    ],
+    "streams": 4,
+    "optional_mix_offsets": [
+      0
+    ]
+  },
+  "figure": "engram_hc.png",
+  "sha256": "bc0e2f07d6d655afc7ebcde60bcb9a02435d0b8c7218f9ac72029e389729191c",
+  "script_sha256": "efdbea29e4ac543899dc5e698d1336a02d80363da33b38c0ea7be0cd567bfd73"
+}
