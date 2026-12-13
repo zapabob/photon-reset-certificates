@@ -38,6 +38,26 @@ in their respective type theories. Coq also uses binary naturals for large
 byte counts. The audit records dependencies of each declaration on global
 axioms. It does not eliminate the premises of conditional theorems.
 
+## Exactly when can the abstract resolver succeed?
+
+For a good starting table, a successful resolution **exists if and only if**
+all requested addresses are in range and the number of distinct requested
+pages is at most the slot count S. See `capacityIff` in
+[Lean](KVCapacity.lean) and `capacity_iff` in [Coq](KVCapacity.v).
+The predicate `Fits` uses a finite list of at most S page numbers that
+contains every requested page. This permits duplicates in the request
+without charging for the same page twice.
+
+For sufficiency, resolve a suffix first. On a miss the still-unmapped
+requested page takes one position in the covering list. The other
+positions cannot protect every one of S slots. A finite pigeonhole
+argument supplies a legal victim. For necessity, enumerate the slots
+of the resolved table. Injectivity gives at most one requested owner
+for each slot. Collecting these owners covers every request. A sentinel
+entry on an unused slot never serves as evidence for a mapped page.
+The resulting `availableOutput` theorem combines existence and output
+preservation after any admitted history.
+
 ## Capacity example
 
 For ten QSA layers, two KV heads, dimension 256 and two-byte scales every
@@ -57,9 +77,10 @@ model state have separate costs.
 
 ## Implementation obligations
 
-The proofs require valid indices, arithmetic without wraparound, a legal
-slot on each miss and synchronization before every consumer reads. They do
-not establish termination of a particular CLOCK search, the CUDA memory
+The proofs require valid indices, arithmetic without wraparound and
+synchronization before every consumer reads. An implementation must find
+one of the legal slots proved to exist on a miss. The proofs do not
+establish termination of a particular CLOCK search, the CUDA memory
 model, race freedom, or the shape of the selector output. A real kernel
 must refine the completed operations, including a correct write on a
 resident hit. Skipping a K or V scale on a transfer breaks the invariant.
@@ -76,6 +97,6 @@ python -B -I run.py --lean /path/to/lean
 ```
 
 With a locally built [Coq image](../../independent/coq-build/Dockerfile),
-append `--coq-image photon-coq:local`. The runner copies the two files to a
-fresh temporary directory, checks all 21 Lean axiom reports and 21 Coq
+append `--coq-image photon-coq:local`. The runner copies the four files to a
+fresh temporary directory, checks all 32 Lean axiom reports and 32 Coq
 assumption reports and runs `coqchk`. The image mode uses no network.
